@@ -26,6 +26,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::view('/beneficiaries', 'pages.customer.beneficiaries')->name('beneficiaries');
         Route::view('/transfer', 'pages.customer.transfer')->name('transfer');
         Route::view('/loans', 'pages.customer.loans')->name('loans');
+        Route::view('/plans', 'pages.customer.plans')->name('plans');
+        Route::get('/checkout/{planId}', fn (int $planId) => view('pages.customer.checkout', ['planId' => $planId]))
+            ->whereNumber('planId')->name('checkout');
     });
 
     Route::middleware('role:officer,admin')->prefix('officer')->name('officer.')->group(function () {
@@ -38,5 +41,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::view('/users', 'pages.admin.users')->name('users');
         Route::view('/audit-logs', 'pages.admin.audit-logs')->name('audit');
+        Route::view('/payment-gateways', 'pages.admin.payment-gateways')->name('gateways');
+        Route::view('/test-cards', 'pages.admin.test-cards')->name('cards');
+        Route::view('/plans', 'pages.admin.plans')->name('plans');
+        Route::view('/payments', 'pages.admin.payments')->name('payments');
     });
 });

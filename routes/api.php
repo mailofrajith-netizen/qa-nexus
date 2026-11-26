@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\Admin\AuditLogController;
+use App\Http\Controllers\Api\Admin\PaymentConfigController;
 use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BeneficiaryController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\KycController;
 use App\Http\Controllers\Api\LoanController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\TellerController;
 use App\Http\Controllers\Api\TransferController;
@@ -64,6 +66,14 @@ Route::prefix('v1')->group(function () {
 
             Route::get('loans', [LoanController::class, 'index']);
             Route::post('loans', [LoanController::class, 'store']);
+
+            // Premium plans & simulated payment gateway
+            Route::get('plans', [PaymentController::class, 'plans']);
+            Route::get('payment-gateways', [PaymentController::class, 'gateways']);
+            Route::get('subscription', [PaymentController::class, 'subscription']);
+            Route::get('payments', [PaymentController::class, 'index']);
+            Route::get('payments/{reference}', [PaymentController::class, 'show']);
+            Route::post('payments', [PaymentController::class, 'store'])->middleware('throttle:20,1');
         });
 
         // ---------- Officer + Admin ----------
@@ -94,6 +104,21 @@ Route::prefix('v1')->group(function () {
             Route::get('users/{user}', [UserController::class, 'show']);
             Route::patch('users/{user}', [UserController::class, 'update']);
             Route::get('audit-logs', [AuditLogController::class, 'index']);
+
+            Route::get('payment-gateways', [PaymentConfigController::class, 'gateways']);
+            Route::post('payment-gateways', [PaymentConfigController::class, 'storeGateway']);
+            Route::patch('payment-gateways/{gateway}', [PaymentConfigController::class, 'updateGateway']);
+
+            Route::get('test-cards', [PaymentConfigController::class, 'cards']);
+            Route::post('test-cards', [PaymentConfigController::class, 'storeCard']);
+            Route::patch('test-cards/{card}', [PaymentConfigController::class, 'updateCard']);
+            Route::delete('test-cards/{card}', [PaymentConfigController::class, 'destroyCard']);
+
+            Route::get('plans', [PaymentConfigController::class, 'plans']);
+            Route::post('plans', [PaymentConfigController::class, 'storePlan']);
+            Route::patch('plans/{plan}', [PaymentConfigController::class, 'updatePlan']);
+
+            Route::get('payments', [PaymentConfigController::class, 'payments']);
         });
     });
 });

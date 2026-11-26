@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // Simulated payment gateway (QA Nexus sandbox — no real money moves outside the app).
+    'payment_simulator' => [
+        'delay_ms' => (int) env('PAYMENT_DELAY_MS', 1500),
+    ],
+
 ];
