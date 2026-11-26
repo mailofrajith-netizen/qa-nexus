@@ -1,40 +1,39 @@
 @php
     $user = auth()->user();
-    $nav = match ($user->role) {
-        'customer' => [
-            ['/dashboard', 'Dashboard', 'nav-dashboard'],
-            ['/kyc', 'KYC', 'nav-kyc'],
-            ['/accounts', 'Accounts', 'nav-accounts'],
-            ['/beneficiaries', 'Beneficiaries', 'nav-beneficiaries'],
-            ['/transfer', 'Fund Transfer', 'nav-transfer'],
-            ['/loans', 'Loans', 'nav-loans'],
-            ['/plans', 'Premium Plans', 'nav-plans'],
-            ['/profile', 'Profile', 'nav-profile'],
-        ],
-        'officer' => [
-            ['/dashboard', 'Dashboard', 'nav-dashboard'],
-            ['/officer/kyc', 'KYC Review', 'nav-officer-kyc'],
-            ['/officer/accounts', 'Accounts', 'nav-officer-accounts'],
-            ['/officer/loans', 'Loans', 'nav-officer-loans'],
-            ['/officer/teller', 'Teller', 'nav-officer-teller'],
-            ['/profile', 'Profile', 'nav-profile'],
-        ],
-        default => [
-            ['/dashboard', 'Dashboard', 'nav-dashboard'],
-            ['/admin/users', 'Users', 'nav-admin-users'],
-            ['/officer/kyc', 'KYC Review', 'nav-officer-kyc'],
-            ['/officer/accounts', 'Accounts', 'nav-officer-accounts'],
-            ['/officer/loans', 'Loans', 'nav-officer-loans'],
-            ['/officer/teller', 'Teller', 'nav-officer-teller'],
-            ['/admin/payment-gateways', 'Payment Gateways', 'nav-admin-gateways'],
-            ['/admin/test-cards', 'Test Cards', 'nav-admin-test-cards'],
-            ['/admin/plans', 'Plans', 'nav-admin-plans'],
-            ['/admin/payments', 'Payments', 'nav-admin-payments'],
-            ['/admin/audit-logs', 'Audit Logs', 'nav-admin-audit'],
-            ['/profile', 'Profile', 'nav-profile'],
-        ],
-    };
-    $isPremium = $user->isCustomer() && $user->activeSubscription() !== null;
+    $isCustomer = $user->isCustomer();
+    $staffNav = $user->role === 'officer' ? [
+        ['/dashboard', 'Dashboard', 'nav-dashboard'],
+        ['/officer/kyc', 'KYC Review', 'nav-officer-kyc'],
+        ['/officer/accounts', 'Accounts', 'nav-officer-accounts'],
+        ['/officer/loans', 'Loans', 'nav-officer-loans'],
+        ['/officer/teller', 'Teller', 'nav-officer-teller'],
+        ['/profile', 'Profile', 'nav-profile'],
+    ] : [
+        ['/dashboard', 'Dashboard', 'nav-dashboard'],
+        ['/admin/users', 'Users', 'nav-admin-users'],
+        ['/officer/kyc', 'KYC Review', 'nav-officer-kyc'],
+        ['/officer/accounts', 'Accounts', 'nav-officer-accounts'],
+        ['/officer/loans', 'Loans', 'nav-officer-loans'],
+        ['/officer/teller', 'Teller', 'nav-officer-teller'],
+        ['/admin/payment-gateways', 'Payment Gateways', 'nav-admin-gateways'],
+        ['/admin/test-cards', 'Test Cards', 'nav-admin-test-cards'],
+        ['/admin/plans', 'Plans', 'nav-admin-plans'],
+        ['/admin/payments', 'Payments', 'nav-admin-payments'],
+        ['/admin/audit-logs', 'Audit Logs', 'nav-admin-audit'],
+        ['/profile', 'Profile', 'nav-profile'],
+    ];
+    $customerNav = [
+        ['/dashboard', 'Home', 'nav-dashboard', 'home'],
+        ['/accounts', 'Accounts', 'nav-accounts', 'card'],
+        ['/transfer', 'Transfer', 'nav-transfer', 'send'],
+        ['/beneficiaries', 'Payees', 'nav-beneficiaries', 'users'],
+        ['/loans', 'Loans', 'nav-loans', 'briefcase'],
+        ['/plans', 'Premium', 'nav-plans', 'award'],
+    ];
+    $isActive = fn (string $href) => request()->is(ltrim($href, '/')) || request()->is(ltrim($href, '/').'/*')
+        || ($href === '/plans' && request()->is('checkout/*'));
+    $isPremium = $isCustomer && $user->activeSubscription() !== null;
+    $initials = collect(explode(' ', $user->name))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->join('');
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -43,45 +42,125 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') · QA Nexus Bank</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ config('app.asset_version') }}">
+    <link rel="stylesheet" href="{{ asset('css/customer.css') }}?v={{ config('app.asset_version') }}">
 </head>
-<body data-role="{{ $user->role }}">
-<div class="shell">
-    <aside class="sidebar" data-testid="sidebar">
-        <a href="/dashboard" class="brand" data-testid="brand-logo">
-            <span class="brand-mark">QN</span><span>QA Nexus <small>Bank</small></span>
-        </a>
-        <nav>
-            @foreach ($nav as [$href, $label, $testid])
-                <a href="{{ $href }}" data-testid="{{ $testid }}"
-                   class="nav-link {{ request()->is(ltrim($href, '/')) || request()->is(ltrim($href, '/').'/*') ? 'active' : '' }}">{{ $label }}</a>
-            @endforeach
-        </nav>
-    </aside>
+<body data-role="{{ $user->role }}" class="{{ $isCustomer ? 'customer' : 'staff' }}">
+@include('partials.icons')
 
-    <div class="main">
-        <header class="topbar">
-            <h1 class="page-title" data-testid="page-title">@yield('title')</h1>
-            <div class="user-menu">
-                <div class="user-info">
-                    <span class="user-name" data-testid="user-name">{{ $user->name }}</span>
-                    <span class="badge badge-role" data-testid="user-role">{{ ucfirst($user->role) }}</span>
-                    @if ($isPremium)
-                        <span class="badge badge-premium" data-testid="header-premium-badge">Premium</span>
-                    @endif
+@if ($isCustomer)
+    {{-- ================= Customer net-banking shell ================= --}}
+    <header class="c-header" data-testid="customer-header">
+        <div class="c-header-inner">
+            <a href="/dashboard" class="c-brand" data-testid="brand-logo">
+                <span class="brand-mark">QN</span>
+                <span class="c-brand-text">QA Nexus<small>Bank</small></span>
+            </a>
+
+            <nav class="c-nav" data-testid="sidebar">
+                @foreach ($customerNav as [$href, $label, $testid, $icon])
+                    <a href="{{ $href }}" data-testid="{{ $testid }}" class="c-nav-link {{ $isActive($href) ? 'active' : '' }}">{{ $label }}</a>
+                @endforeach
+            </nav>
+
+            <div class="c-user">
+                @if ($isPremium)
+                    <span class="badge badge-premium" data-testid="header-premium-badge">★ Premium</span>
+                @endif
+                <button type="button" class="c-user-toggle" id="profile-toggle" data-testid="profile-menu-toggle" aria-haspopup="true" aria-expanded="false">
+                    <span class="avatar" data-testid="user-avatar">{{ $initials }}</span>
+                    <span class="c-user-name" data-testid="user-name">{{ $user->name }}</span>
+                    <svg class="ic ic-sm"><use href="#i-chevron-down"/></svg>
+                </button>
+                <div class="c-menu hidden" id="profile-menu" data-testid="profile-menu" role="menu">
+                    <div class="c-menu-head">
+                        <span class="avatar avatar-lg">{{ $initials }}</span>
+                        <div>
+                            <strong>{{ $user->name }}</strong>
+                            <div class="muted small">{{ $user->email }}</div>
+                            <span class="badge badge-role" data-testid="user-role">{{ ucfirst($user->role) }}</span>
+                        </div>
+                    </div>
+                    <a href="/profile" class="c-menu-item" data-testid="nav-profile"><svg class="ic"><use href="#i-user"/></svg> My profile</a>
+                    <a href="/kyc" class="c-menu-item" data-testid="nav-kyc"><svg class="ic"><use href="#i-shield"/></svg> KYC verification</a>
+                    <a href="/plans" class="c-menu-item" data-testid="nav-menu-plans"><svg class="ic"><use href="#i-award"/></svg> Premium &amp; payments</a>
+                    <form method="POST" action="/logout">
+                        @csrf
+                        <button type="submit" class="c-menu-item danger" data-testid="logout-button"><svg class="ic"><use href="#i-logout"/></svg> Logout</button>
+                    </form>
                 </div>
-                <form method="POST" action="/logout">
-                    @csrf
-                    <button type="submit" class="btn btn-ghost btn-sm" data-testid="logout-button">Logout</button>
-                </form>
             </div>
-        </header>
+        </div>
+    </header>
 
-        <main class="content">
-            @yield('content')
-        </main>
+    <section class="c-hero">
+        <div class="c-hero-inner">
+            <h1 class="page-title" data-testid="page-title">
+                @hasSection('hero-title')
+                    @yield('hero-title')
+                @else
+                    @yield('title')
+                @endif
+            </h1>
+            @hasSection('subtitle')
+                <p class="c-hero-sub" data-testid="page-subtitle">@yield('subtitle')</p>
+            @endif
+        </div>
+    </section>
+
+    <main class="c-content">
+        @yield('content')
+    </main>
+
+    <footer class="c-footer" data-testid="customer-footer">
+        <div><svg class="ic ic-sm"><use href="#i-lock"/></svg> Secure session · QA Nexus Bank will never ask for your password, OTP or CVV.</div>
+        <div class="muted">© {{ date('Y') }} QA Nexus Bank — a practice application for test automation. Not a real bank.</div>
+    </footer>
+
+    <nav class="c-tabbar" data-testid="mobile-tabbar">
+        @foreach (array_slice($customerNav, 0, 5) as [$href, $label, $testid, $icon])
+            <a href="{{ $href }}" class="{{ $isActive($href) ? 'active' : '' }}" data-testid="m{{ $testid }}">
+                <svg class="ic"><use href="#i-{{ $icon }}"/></svg><span>{{ $label }}</span>
+            </a>
+        @endforeach
+    </nav>
+@else
+    {{-- ================= Staff back-office shell ================= --}}
+    <div class="shell">
+        <aside class="sidebar" data-testid="sidebar">
+            <a href="/dashboard" class="brand" data-testid="brand-logo">
+                <span class="brand-mark">QN</span><span>QA Nexus <small>Back Office</small></span>
+            </a>
+            <nav>
+                @foreach ($staffNav as [$href, $label, $testid])
+                    <a href="{{ $href }}" data-testid="{{ $testid }}" class="nav-link {{ $isActive($href) ? 'active' : '' }}">{{ $label }}</a>
+                @endforeach
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <h1 class="page-title" data-testid="page-title">@yield('title')</h1>
+                <div class="user-menu">
+                    <div class="user-info">
+                        <span class="user-name" data-testid="user-name">{{ $user->name }}</span>
+                        <span class="badge badge-role" data-testid="user-role">{{ ucfirst($user->role) }}</span>
+                    </div>
+                    <form method="POST" action="/logout">
+                        @csrf
+                        <button type="submit" class="btn btn-ghost btn-sm" data-testid="logout-button">Logout</button>
+                    </form>
+                </div>
+            </header>
+            <main class="content">
+                @yield('content')
+            </main>
+        </div>
     </div>
-</div>
+@endif
 
 <div id="toast-container" class="toast-container" data-testid="toast-container" aria-live="polite"></div>
 
@@ -102,7 +181,7 @@
 </div>
 
 <script>
-    window.QN = { user: @json($user->toPublicArray()) };
+    window.QN = { user: @json($user->toPublicArray() + ['is_premium' => $isPremium]) };
 </script>
 <script src="{{ asset('js/app.js') }}?v={{ config('app.asset_version') }}"></script>
 @stack('scripts')

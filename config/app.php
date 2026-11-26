@@ -15,8 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'QA Nexus Bank'),
 
-    // Bump to bust browser cache for public/css and public/js after deploys.
-    'asset_version' => env('ASSET_VERSION', '1.0.0'),
+    // Cache-busting query string for public/css and public/js. Each deploy writes a RELEASE
+    // file (timestamp-sha), so browsers fetch fresh assets after every release.
+    'asset_version' => env('ASSET_VERSION') ?: (is_file(base_path('RELEASE')) ? trim((string) file_get_contents(base_path('RELEASE'))) : 'dev'),
 
     /*
     |--------------------------------------------------------------------------

@@ -165,12 +165,14 @@
     function setLoading(btn, loading, label) {
         if (!btn) return;
         if (loading) {
-            btn.dataset.label = btn.textContent;
+            btn._qnLabel = btn.innerHTML;
             btn.disabled = true;
+            btn.setAttribute('aria-busy', 'true');
             btn.innerHTML = `<span class="loader"></span> ${esc(label || 'Please wait...')}`;
         } else {
             btn.disabled = false;
-            btn.textContent = btn.dataset.label || btn.textContent;
+            btn.removeAttribute('aria-busy');
+            if (btn._qnLabel !== undefined) btn.innerHTML = btn._qnLabel;
         }
     }
 
@@ -264,7 +266,31 @@
         }
     }
 
+    /* ---------- Customer UI helpers ---------- */
+    const icon = (name, cls = 'ic') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    const initials = (name) => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
+    const maskAcc = (n) => (n ? 'XXXX XXXX ' + String(n).slice(-4) : 'Pending');
+    const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+
+    // Profile dropdown in the customer header.
+    document.addEventListener('click', (e) => {
+        const toggle = document.getElementById('profile-toggle');
+        const menu = document.getElementById('profile-menu');
+        if (!toggle || !menu) return;
+        if (toggle.contains(e.target)) {
+            const open = menu.classList.toggle('hidden') === false;
+            toggle.setAttribute('aria-expanded', String(open));
+        } else if (!menu.contains(e.target)) {
+            menu.classList.add('hidden');
+            toggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') document.getElementById('profile-menu')?.classList.add('hidden');
+    });
+
     window.QN = Object.assign(window.QN || {}, {
+        icon, initials, maskAcc, greeting,
         list, action,
         api, qs, money, date, esc, badge, toast, confirm: confirmDialog, formData, bindForm,
         clearErrors, showErrors, setLoading, pagination, emptyRow, loadingRow, ApiError,

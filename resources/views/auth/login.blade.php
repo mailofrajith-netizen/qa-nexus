@@ -2,7 +2,8 @@
 @section('title', 'Login')
 
 @section('content')
-    <h2 data-testid="login-heading">Sign in to your account</h2>
+    <h2 data-testid="login-heading">Welcome back</h2>
+    <p class="sub">Log in to QA Nexus net banking</p>
 
     @if (session('status'))
         <div class="alert alert-success" data-testid="login-status">{{ session('status') }}</div>
@@ -14,20 +15,33 @@
     <form method="POST" action="/login" data-testid="login-form" novalidate>
         @csrf
         <div class="form-group">
-            <label for="email">Email</label>
+            <label for="email">Email / User ID</label>
             <input type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="username"
-                   placeholder="you@example.com" data-testid="login-email" required>
+                   placeholder="you@example.com" data-testid="login-email" required autofocus>
         </div>
         <div class="form-group">
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" autocomplete="current-password"
-                   placeholder="••••••••" data-testid="login-password" required>
+            <div class="input-icon">
+                <input type="password" id="password" name="password" autocomplete="current-password"
+                       placeholder="Enter your password" data-testid="login-password" required>
+                <button type="button" data-toggle-password="#password" aria-label="Show password" data-testid="login-password-toggle">
+                    <svg class="ic"><use href="#i-eye"/></svg>
+                </button>
+            </div>
         </div>
-        <label class="checkbox">
-            <input type="checkbox" name="remember" value="1" data-testid="login-remember"> Remember me
-        </label>
-        <button type="submit" class="btn btn-primary btn-block" data-testid="login-submit">Login</button>
+        <div class="auth-row">
+            <label class="checkbox">
+                <input type="checkbox" name="remember" value="1" data-testid="login-remember"> Keep me signed in
+            </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" data-testid="login-submit">
+            <svg class="ic"><use href="#i-lock"/></svg> Secure login
+        </button>
     </form>
 
-    <p class="muted center">New customer? <a href="/register" data-testid="register-link">Open an account</a></p>
+    <p class="muted center" style="margin-top:20px">New to QA Nexus? <a href="/register" data-testid="register-link"><strong>Open an account</strong></a></p>
+
+    <div class="demo-box" data-testid="demo-credentials">
+        <strong>Practice environment.</strong> Seeded users such as <code>john@qanexus.test</code> share the password <code>Password@123</code> — see the project README for all roles.
+    </div>
 @endsection
