@@ -1,7 +1,49 @@
 <?php
 
+use App\Http\Controllers\Web\AuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', fn () => redirect(auth()->check() ? '/dashboard' : '/login'));
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register']);
+});
+
+Route::middleware(['auth', 'active'])->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::view('/dashboard', 'pages.dashboard')->name('dashboard');
+    Route::view('/profile', 'pages.profile')->name('profile');
+
+    Route::middleware('role:customer')->group(function () {
+        Route::view('/kyc', 'pages.customer.kyc')->name('kyc');
+        Route::view('/accounts', 'pages.customer.accounts')->name('accounts');
+        Route::get('/accounts/{id}', fn (int $id) => view('pages.customer.account-detail', ['accountId' => $id]))
+            ->whereNumber('id')->name('accounts.show');
+        Route::view('/beneficiaries', 'pages.customer.beneficiaries')->name('beneficiaries');
+        Route::view('/transfer', 'pages.customer.transfer')->name('transfer');
+        Route::view('/loans', 'pages.customer.loans')->name('loans');
+        Route::view('/plans', 'pages.customer.plans')->name('plans');
+        Route::get('/checkout/{planId}', fn (int $planId) => view('pages.customer.checkout', ['planId' => $planId]))
+            ->whereNumber('planId')->name('checkout');
+    });
+
+    Route::middleware('role:officer,admin')->prefix('officer')->name('officer.')->group(function () {
+        Route::view('/kyc', 'pages.officer.kyc')->name('kyc');
+        Route::view('/accounts', 'pages.officer.accounts')->name('accounts');
+        Route::view('/loans', 'pages.officer.loans')->name('loans');
+        Route::view('/teller', 'pages.officer.teller')->name('teller');
+    });
+
+    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::view('/users', 'pages.admin.users')->name('users');
+        Route::view('/audit-logs', 'pages.admin.audit-logs')->name('audit');
+        Route::view('/payment-gateways', 'pages.admin.payment-gateways')->name('gateways');
+        Route::view('/test-cards', 'pages.admin.test-cards')->name('cards');
+        Route::view('/plans', 'pages.admin.plans')->name('plans');
+        Route::view('/payments', 'pages.admin.payments')->name('payments');
+    });
 });

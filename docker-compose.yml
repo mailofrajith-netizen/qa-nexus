@@ -1,0 +1,19 @@
+# Local MySQL for development: `docker compose up -d`
+# Then in .env: DB_CONNECTION=mysql, DB_HOST=127.0.0.1, DB_PORT=3307, DB_DATABASE=qanexus, DB_USERNAME=qanexus, DB_PASSWORD=qanexus
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: qanexus-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: qanexus
+      MYSQL_USER: qanexus
+      MYSQL_PASSWORD: qanexus
+    ports:
+      - "3307:3306"
+    volumes:
+      - qanexus-mysql:/var/lib/mysql
+
+volumes:
+  qanexus-mysql:

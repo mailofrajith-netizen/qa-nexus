@@ -13,7 +13,10 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'QA Nexus Bank'),
+
+    // Bump to bust browser cache for public/css and public/js after deploys.
+    'asset_version' => env('ASSET_VERSION', '1.0.0'),
 
     /*
     |--------------------------------------------------------------------------
