@@ -1,0 +1,27 @@
+name: Rollback Production
+
+# Manually switch `current` back to the previous release (or a specific one).
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Release folder name to activate (leave empty for the previous release)'
+        required: false
+        default: ''
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Switch release
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "bash ~/qanexus-app/current/deploy/rollback.sh '${{ github.event.inputs.release }}'"
