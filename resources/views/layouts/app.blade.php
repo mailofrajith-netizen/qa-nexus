@@ -8,6 +8,7 @@
             ['/beneficiaries', 'Beneficiaries', 'nav-beneficiaries'],
             ['/transfer', 'Fund Transfer', 'nav-transfer'],
             ['/loans', 'Loans', 'nav-loans'],
+            ['/plans', 'Premium Plans', 'nav-plans'],
             ['/profile', 'Profile', 'nav-profile'],
         ],
         'officer' => [
@@ -25,10 +26,15 @@
             ['/officer/accounts', 'Accounts', 'nav-officer-accounts'],
             ['/officer/loans', 'Loans', 'nav-officer-loans'],
             ['/officer/teller', 'Teller', 'nav-officer-teller'],
+            ['/admin/payment-gateways', 'Payment Gateways', 'nav-admin-gateways'],
+            ['/admin/test-cards', 'Test Cards', 'nav-admin-test-cards'],
+            ['/admin/plans', 'Plans', 'nav-admin-plans'],
+            ['/admin/payments', 'Payments', 'nav-admin-payments'],
             ['/admin/audit-logs', 'Audit Logs', 'nav-admin-audit'],
             ['/profile', 'Profile', 'nav-profile'],
         ],
     };
+    $isPremium = $user->isCustomer() && $user->activeSubscription() !== null;
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -60,6 +66,9 @@
                 <div class="user-info">
                     <span class="user-name" data-testid="user-name">{{ $user->name }}</span>
                     <span class="badge badge-role" data-testid="user-role">{{ ucfirst($user->role) }}</span>
+                    @if ($isPremium)
+                        <span class="badge badge-premium" data-testid="header-premium-badge">Premium</span>
+                    @endif
                 </div>
                 <form method="POST" action="/logout">
                     @csrf

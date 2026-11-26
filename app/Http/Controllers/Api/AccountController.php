@@ -74,6 +74,9 @@ class AccountController extends ApiController
     public function statement(Request $request, Account $account): StreamedResponse
     {
         $this->authorizeOwner($request, $account);
+        if (! $request->user()->hasPremiumFeature('statement_download')) {
+            throw new BusinessException('Statement download is a Premium feature. Upgrade your plan to continue.', 'PREMIUM_REQUIRED', 403);
+        }
         $this->validateFilters($request);
 
         $rows = $this->filteredTransactions($request, $account)->get();

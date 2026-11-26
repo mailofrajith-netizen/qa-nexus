@@ -212,8 +212,9 @@
             setLoading(btn, true);
             try {
                 const target = typeof url === 'function' ? url(form) : url;
+                const verb = typeof method === 'function' ? method(form) : method;
                 const payload = body ? body(form) : formData(form);
-                const res = await api(method, target, payload);
+                const res = await api(verb, target, payload);
                 if (res && res.message) toast(res.message);
                 onSuccess && onSuccess(res, form);
             } catch (err) {

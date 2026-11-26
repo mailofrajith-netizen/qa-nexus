@@ -63,10 +63,34 @@ class User extends Authenticatable
         return $this->kyc_status === 'verified';
     }
 
-    /** Maximum total amount a customer may transfer per calendar day. */
+    /** Maximum total amount a customer may transfer per calendar day (raised by a premium plan). */
     public function dailyTransferLimit(): float
     {
-        return (float) self::STANDARD_DAILY_LIMIT;
+        $sub = $this->activeSubscription();
+
+        return $sub ? (float) $sub->plan->daily_transfer_limit : (float) self::STANDARD_DAILY_LIMIT;
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function activeSubscription(): ?Subscription
+    {
+        return $this->subscriptions()->current()->with('plan')->latest('ends_at')->first();
+    }
+
+    public function hasPremiumFeature(string $feature): bool
+    {
+        $sub = $this->activeSubscription();
+
+        return $sub !== null && (bool) ($sub->plan->{$feature} ?? false);
     }
 
     public function accounts(): HasMany
