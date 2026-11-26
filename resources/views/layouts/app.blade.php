@@ -41,10 +41,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title') · QA Nexus Bank</title>
+    <title>@yield('title') · QA Nexus</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ config('app.asset_version') }}">
     <link rel="stylesheet" href="{{ asset('css/customer.css') }}?v={{ config('app.asset_version') }}">
 </head>
@@ -55,10 +56,7 @@
     {{-- ================= Customer net-banking shell ================= --}}
     <header class="c-header" data-testid="customer-header">
         <div class="c-header-inner">
-            <a href="/dashboard" class="c-brand" data-testid="brand-logo">
-                <span class="brand-mark">QN</span>
-                <span class="c-brand-text">QA Nexus<small>Bank</small></span>
-            </a>
+            @include('partials.logo', ['href' => '/dashboard', 'size' => 38])
 
             <nav class="c-nav" data-testid="sidebar">
                 @foreach ($customerNav as [$href, $label, $testid, $icon])
@@ -68,7 +66,7 @@
 
             <div class="c-user">
                 @if ($isPremium)
-                    <span class="badge badge-premium" data-testid="header-premium-badge">★ Premium</span>
+                    <span class="badge badge-premium" data-testid="header-premium-badge">★<span class="header-premium-badge-text"> Premium</span></span>
                 @endif
                 <button type="button" class="c-user-toggle" id="profile-toggle" data-testid="profile-menu-toggle" aria-haspopup="true" aria-expanded="false">
                     <span class="avatar" data-testid="user-avatar">{{ $initials }}</span>
@@ -131,9 +129,10 @@
     {{-- ================= Staff back-office shell ================= --}}
     <div class="shell">
         <aside class="sidebar" data-testid="sidebar">
-            <a href="/dashboard" class="brand" data-testid="brand-logo">
-                <span class="brand-mark">QN</span><span>QA Nexus <small>Back Office</small></span>
-            </a>
+            <div class="brand">
+                @include('partials.logo', ['href' => '/dashboard', 'size' => 34, 'tagline' => false, 'light' => true])
+                <small class="brand-sub">Back Office</small>
+            </div>
             <nav>
                 @foreach ($staffNav as [$href, $label, $testid])
                     <a href="{{ $href }}" data-testid="{{ $testid }}" class="nav-link {{ $isActive($href) ? 'active' : '' }}">{{ $label }}</a>

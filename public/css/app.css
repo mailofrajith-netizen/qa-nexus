@@ -5,15 +5,15 @@
     --border: #e2e6ee;
     --text: #1b2333;
     --muted: #6b7486;
-    --primary: #1f4fd1;
-    --primary-dark: #163a9e;
+    --primary: #173a78;
+    --primary-dark: #0b2150;
     --success: #12805c;
     --success-bg: #e6f6ef;
     --danger: #c0352b;
     --danger-bg: #fdecea;
     --warning: #9a6700;
     --warning-bg: #fff6dd;
-    --info-bg: #e9effd;
+    --info-bg: #e8eef8;
     --sidebar: #101a33;
     --radius: 10px;
     --shadow: 0 1px 3px rgba(16, 26, 51, .08), 0 1px 2px rgba(16, 26, 51, .04);
@@ -22,7 +22,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 14px/1.5 "Lato", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color: var(--text);
     background: var(--bg);
 }
@@ -45,7 +45,7 @@ h3 { font-size: 1rem; }
     width: 230px; flex-shrink: 0; background: var(--sidebar); color: #c9d2e8;
     padding: 18px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto;
 }
-.brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 16px; padding: 4px 8px 18px; }
+.brand { display: block; padding: 4px 8px 18px; }
 .brand:hover { text-decoration: none; }
 .brand small { font-weight: 400; color: #8fa0c8; }
 .brand-mark {
@@ -93,7 +93,7 @@ input[type=text], input[type=email], input[type=password], input[type=tel], inpu
 input[type=date], input[type=search], select, textarea {
     width: 100%; padding: 9px 11px; border: 1px solid #cdd3df; border-radius: 8px; font: inherit; background: #fff; color: var(--text);
 }
-input:focus, select:focus, textarea:focus { outline: 2px solid rgba(31, 79, 209, .25); border-color: var(--primary); }
+input:focus, select:focus, textarea:focus { outline: 2px solid rgba(23, 58, 120, .25); border-color: var(--primary); }
 input.invalid, select.invalid, textarea.invalid { border-color: var(--danger); background: #fffafa; }
 .field-error { color: var(--danger); font-size: 12px; margin-top: 4px; }
 .checkbox { display: flex; align-items: center; gap: 8px; font-weight: 400; margin: 6px 0 14px; }

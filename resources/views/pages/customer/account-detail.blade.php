@@ -36,7 +36,12 @@
     </div>
 
     <div class="card" style="margin-top:20px">
-        <div class="section-title"><h2>Transactions</h2></div>
+        <div class="section-title">
+            <h2>Transactions</h2>
+            <button type="button" class="btn btn-ghost btn-sm filters-toggle" data-filters-toggle="#filters-panel" aria-expanded="false" data-testid="filters-toggle">
+                <svg class="ic ic-sm"><use href="#i-search"/></svg> Filters
+            </button>
+        </div>
 
         <form id="txn-filters" data-testid="txn-filters">
             <div class="chips" style="margin-bottom:14px" data-testid="type-chips">
@@ -45,29 +50,28 @@
                 <button type="button" class="chip" data-type="debit" data-testid="chip-debit">Money out</button>
             </div>
             <input type="hidden" name="type" id="f-type" data-testid="filter-type">
-            <div class="filters">
-                <div class="form-group">
-                    <label for="f-category">Category</label>
-                    <select id="f-category" name="category" data-testid="filter-category">
-                        <option value="">All categories</option><option value="transfer">Transfer</option><option value="deposit">Deposit</option>
-                        <option value="withdrawal">Withdrawal</option><option value="loan_disbursal">Loan disbursal</option><option value="payment">Payment</option>
-                    </select>
+            <div class="filters-panel" id="filters-panel" data-testid="filters-panel" style="margin-bottom:16px">
+                <div class="filter-grid">
+                    <div class="form-group fg-wide">
+                        <label for="f-category">Category</label>
+                        <select id="f-category" name="category" data-testid="filter-category">
+                            <option value="">All categories</option><option value="transfer">Transfer</option><option value="deposit">Deposit</option>
+                            <option value="withdrawal">Withdrawal</option><option value="loan_disbursal">Loan disbursal</option><option value="payment">Payment</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label for="f-from">From</label><input type="date" id="f-from" name="from" data-testid="filter-from"></div>
+                    <div class="form-group"><label for="f-to">To</label><input type="date" id="f-to" name="to" data-testid="filter-to"></div>
+                    <div class="form-group fg-wide"><label for="f-search">Search</label><input type="search" id="f-search" name="search" placeholder="Reference or description" data-testid="filter-search"></div>
                 </div>
-                <div class="form-group"><label for="f-from">From</label><input type="date" id="f-from" name="from" data-testid="filter-from"></div>
-                <div class="form-group"><label for="f-to">To</label><input type="date" id="f-to" name="to" data-testid="filter-to"></div>
-                <div class="form-group" style="flex:1"><label for="f-search">Search</label><input type="search" id="f-search" name="search" placeholder="Reference or description" data-testid="filter-search"></div>
-                <button type="submit" class="btn btn-primary" data-testid="filter-apply">Apply</button>
-                <button type="reset" class="btn btn-ghost" data-testid="filter-reset">Reset</button>
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary" data-testid="filter-apply">Apply filters</button>
+                    <button type="reset" class="btn btn-ghost" data-testid="filter-reset">Reset</button>
+                </div>
             </div>
         </form>
         <div class="alert alert-error hidden" id="txn-error" data-testid="txn-error"></div>
 
-        <div class="table-wrap">
-            <table data-testid="transactions-table">
-                <thead><tr><th>Date</th><th>Description</th><th>Reference</th><th class="right">Amount</th><th class="right">Balance</th></tr></thead>
-                <tbody id="txn-body"></tbody>
-            </table>
-        </div>
+        <ul class="txn-list" id="txn-body" data-testid="transactions-table"></ul>
         <div class="pagination" id="txn-pagination"></div>
     </div>
 @endsection
@@ -98,23 +102,29 @@ async function loadTransactions() {
     const body = document.getElementById('txn-body');
     const err = document.getElementById('txn-error');
     err.classList.add('hidden');
-    body.innerHTML = QN.loadingRow(5);
+    body.innerHTML = '<li class="empty-illustration" data-testid="table-loading"><span class="loader"></span></li>';
     try {
         const res = await QN.api('GET', `/accounts/${ACCOUNT_ID}/transactions` + QN.qs({ ...QN.formData(filtersForm), page, per_page: 10 }));
-        body.innerHTML = res.data.length ? res.data.map(t => `
-            <tr data-testid="txn-row-${esc(t.reference)}">
-                <td class="nowrap">${date(t.created_at)}</td>
-                <td>
-                    <div style="display:flex;gap:10px;align-items:center">
-                        <span class="txn-icon ${t.type}" style="width:34px;height:34px;border-radius:10px">${icon(t.type === 'credit' ? 'in' : 'out', 'ic ic-sm')}</span>
-                        <div><div data-testid="txn-description" style="font-weight:600">${esc(t.description)}</div>
-                        <div class="txn-meta">${esc(t.category.replace('_', ' '))}${t.counterparty_account ? ` · ${t.type === 'debit' ? 'To' : 'From'} ${esc(t.counterparty_account)}` : ''}</div></div>
-                    </div>
-                </td>
-                <td class="mono small" data-testid="txn-reference">${esc(t.reference)}</td>
-                <td class="right amount-${t.type}" data-testid="txn-amount">${t.type === 'debit' ? '−' : '+'}${money(t.amount)}</td>
-                <td class="right" data-testid="txn-balance-after">${money(t.balance_after)}</td>
-            </tr>`).join('') : QN.emptyRow(5, 'No transactions match your filters.', 'txn-empty');
+        let lastDay = '';
+        body.innerHTML = res.data.length ? res.data.map(t => {
+            const day = date(t.created_at, false);
+            const header = day !== lastDay ? `<li class="date-group" data-testid="txn-date-group">${day}</li>` : '';
+            lastDay = day;
+            const time = new Date(t.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+            return `${header}
+            <li class="txn-item" data-testid="txn-row-${esc(t.reference)}">
+                <span class="txn-icon ${t.type}">${icon(t.type === 'credit' ? 'in' : 'out')}</span>
+                <div class="txn-body">
+                    <div class="txn-title" data-testid="txn-description">${esc(t.description)}</div>
+                    <div class="txn-meta">${time} · ${esc(t.category.replace('_', ' '))}${t.counterparty_account ? ` · ${t.type === 'debit' ? 'To' : 'From'} ${esc(t.counterparty_account)}` : ''}</div>
+                    <div class="txn-ref truncate" data-testid="txn-reference">${esc(t.reference)}</div>
+                </div>
+                <div class="txn-amt">
+                    <span class="amount-${t.type}" data-testid="txn-amount">${t.type === 'debit' ? '−' : '+'}${money(t.amount)}</span>
+                    <span class="bal">Bal <span data-testid="txn-balance-after">${money(t.balance_after)}</span></span>
+                </div>
+            </li>`;
+        }).join('') : `<li class="empty-illustration" data-testid="txn-empty">${icon('search')}<div>No transactions match your filters.</div></li>`;
         QN.pagination(document.getElementById('txn-pagination'), res.meta, (p) => { page = p; loadTransactions(); }, 'txn-pagination');
     } catch (e) {
         body.innerHTML = '';

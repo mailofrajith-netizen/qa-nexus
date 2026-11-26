@@ -289,6 +289,33 @@
         if (e.key === 'Escape') document.getElementById('profile-menu')?.classList.add('hidden');
     });
 
+    /*
+     * Responsive tables (customer pages): copy each <th> text into data-label on its
+     * column's <td>s so CSS can render rows as stacked, labelled cards on phones.
+     */
+    function labelTable(table) {
+        const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+        if (!heads.length) return;
+        table.classList.add('rt');
+        table.querySelectorAll('tbody tr').forEach((tr) => {
+            [...tr.children].forEach((td, i) => { if (heads[i] && !td.hasAttribute('colspan')) td.dataset.label = heads[i]; });
+        });
+    }
+    if (document.body.classList.contains('customer')) {
+        const scan = () => document.querySelectorAll('.c-content table').forEach(labelTable);
+        new MutationObserver(scan).observe(document.querySelector('.c-content') || document.body, { childList: true, subtree: true });
+        scan();
+    }
+
+    /* Collapsible filter panels: <button data-filters-toggle="#panel"> */
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filters-toggle]');
+        if (!btn) return;
+        const panel = document.querySelector(btn.dataset.filtersToggle);
+        const open = panel.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(open));
+    });
+
     window.QN = Object.assign(window.QN || {}, {
         icon, initials, maskAcc, greeting,
         list, action,
