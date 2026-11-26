@@ -7,7 +7,7 @@
     <div class="card" style="margin:0">
         <div class="section-title">
             <h2>Saved payees <span class="muted" id="payee-count" data-testid="payee-count"></span></h2>
-            <div class="input-prefix" style="max-width:240px">
+            <div class="input-prefix payee-search-wrap" style="max-width:240px">
                 <span><svg class="ic ic-sm"><use href="#i-search"/></svg></span>
                 <input type="search" id="payee-search" placeholder="Search payees" data-testid="payee-search">
             </div>

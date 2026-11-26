@@ -150,7 +150,7 @@
         return `<${tag} class="acc-card ${a.type} ${a.status}" ${live ? `href="/accounts/${a.id}"` : ''} data-testid="dashboard-account-${a.account_number || 'pending-' + a.id}">
             <div class="acc-top"><span class="acc-type">${esc(a.type)} account</span>${live ? '<span class="acc-chip"></span>' : badge(a.status)}</div>
             <div>
-                <div class="acc-no">${a.account_number ? maskAcc(a.account_number) : 'Awaiting approval'}</div>
+                <div class="acc-no">${a.account_number ? maskAcc(a.account_number) : '<span style="font-family:inherit;letter-spacing:0">Awaiting approval</span>'}</div>
                 <div class="acc-bal">${live ? money(a.balance) : '—'}</div>
             </div>
             <div class="acc-foot"><span>${live ? 'Available balance' : 'Requested ' + date(a.created_at, false)}</span>${live ? badge(a.status) : ''}</div>

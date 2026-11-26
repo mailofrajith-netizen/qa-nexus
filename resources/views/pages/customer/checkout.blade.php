@@ -35,7 +35,7 @@
                     <input type="text" id="card_holder" name="card_holder" placeholder="As printed on the card" data-testid="card-holder">
                     <div class="field-error" data-field="card_holder" data-testid="card-holder-error"></div>
                 </div>
-                <div class="layout-even" style="grid-template-columns:1fr 1fr 120px;gap:12px">
+                <div class="exp-grid">
                     <div class="form-group">
                         <label for="expiry_month">Expiry month</label>
                         <select id="expiry_month" name="expiry_month" data-testid="card-expiry-month">
@@ -52,7 +52,7 @@
                         </select>
                         <div class="field-error" data-field="expiry_year" data-testid="card-expiry-year-error"></div>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group fg-cvv">
                         <label for="cvv">CVV</label>
                         <input type="password" id="cvv" name="cvv" inputmode="numeric" maxlength="4" placeholder="•••" data-testid="card-cvv">
                         <div class="field-error" data-field="cvv" data-testid="card-cvv-error"></div>

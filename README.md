@@ -127,7 +127,10 @@ Authentication: `POST /auth/login` → `{ token }`, then send `Authorization: Be
 | Disabled-until-ready / consent-gated buttons | checkout, KYC | `pay-button`, `kyc-consent` → `kyc-submit` |
 | Live card preview, full-screen processing overlay, retry | checkout | `card-preview-*`, `payment-processing`, `retry-payment` |
 | Password show/hide + strength meter | login, register | `login-password-toggle`, `password-strength-label[data-strength]` |
-| Mobile layout (≤760px): bottom tab bar replaces top nav | all customer pages | `mobile-tabbar`, `mnav-*` |
+| Bottom tab bar replaces the top nav at ≤960px (tablet/phone) | all customer pages | `mobile-tabbar`, `mnav-*` |
+| Collapsible filter panel on phones (≤760px) | account details | `filters-toggle` → `filters-panel` |
+| Tables become stacked, labelled cards on phones | loans, payment history | rows keep their `data-testid`; cells get `data-label` |
+| Transactions grouped by date | account details | `txn-date-group`, `txn-row-<reference>` |
 
 ---
 

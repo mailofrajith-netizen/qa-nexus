@@ -37,20 +37,6 @@
             </div>
             <p class="hint" id="loan-limits" data-testid="loan-limits"></p>
             <button type="button" class="btn btn-ghost btn-sm" id="calc-emi" data-testid="loan-calculate">Recalculate EMI</button>
-
-            <hr style="border:0;border-top:1px solid var(--c-line);margin:22px 0">
-            <div class="section-title"><h2>3. Apply</h2></div>
-            <div class="form-group">
-                <label for="account_id">Disburse to account</label>
-                <select id="account_id" name="account_id" data-testid="loan-account"></select>
-                <div class="field-error" data-field="account_id" data-testid="loan-account-error"></div>
-            </div>
-            <div class="form-group">
-                <label for="purpose">Purpose of loan</label>
-                <textarea id="purpose" name="purpose" rows="2" placeholder="e.g. Home renovation" data-testid="loan-purpose"></textarea>
-                <div class="field-error" data-field="purpose" data-testid="loan-purpose-error"></div>
-            </div>
-            <button type="submit" class="btn btn-primary btn-lg" data-testid="loan-apply">Apply for loan</button>
         </div>
 
         <aside>
@@ -64,6 +50,23 @@
             </div>
             <div class="emi-box" id="emi-placeholder" data-testid="emi-placeholder"><div class="small" style="color:#cdd9f5">Select a loan type to see your EMI</div></div>
         </aside>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+        <div class="section-title"><h2>3. Apply</h2></div>
+        <div class="layout-even">
+            <div class="form-group">
+                <label for="account_id">Disburse to account</label>
+                <select id="account_id" name="account_id" data-testid="loan-account"></select>
+                <div class="field-error" data-field="account_id" data-testid="loan-account-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="purpose">Purpose of loan</label>
+                <textarea id="purpose" name="purpose" rows="2" placeholder="e.g. Home renovation" data-testid="loan-purpose"></textarea>
+                <div class="field-error" data-field="purpose" data-testid="loan-purpose-error"></div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" data-testid="loan-apply">Apply for loan</button>
     </div>
 </form>
 
