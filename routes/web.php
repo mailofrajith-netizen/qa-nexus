@@ -15,7 +15,8 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::view('/dashboard', 'pages.dashboard')->name('dashboard');
+    Route::get('/dashboard', fn () => view(auth()->user()->isCustomer() ? 'pages.customer.dashboard' : 'pages.dashboard'))
+        ->name('dashboard');
     Route::view('/profile', 'pages.profile')->name('profile');
 
     Route::middleware('role:customer')->group(function () {

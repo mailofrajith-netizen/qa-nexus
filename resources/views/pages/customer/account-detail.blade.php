@@ -1,46 +1,70 @@
 @extends('layouts.app')
 @section('title', 'Account Details')
+@section('subtitle', 'Account summary, transactions and statements')
 
 @section('content')
-    <p><a href="/accounts" data-testid="back-to-accounts">&larr; Back to accounts</a></p>
+    <p style="margin:-4px 0 14px"><a href="/accounts" data-testid="back-to-accounts" style="color:#fff">&larr; Back to accounts</a></p>
 
-    <div class="grid grid-3" id="account-summary" data-testid="account-summary">
-        <div class="stat"><div class="stat-label">Account number</div><div class="stat-value mono" data-testid="detail-account-number">—</div></div>
-        <div class="stat"><div class="stat-label">Type / status</div><div class="stat-value" data-testid="detail-account-type">—</div></div>
-        <div class="stat"><div class="stat-label">Available balance</div><div class="stat-value" data-testid="detail-account-balance">—</div></div>
+    <div class="layout-main narrow-side">
+        <div class="acc-card" id="detail-card" data-testid="account-summary" style="min-height:200px">
+            <div class="acc-top"><span class="acc-type" data-testid="detail-account-type">—</span><span class="acc-chip"></span></div>
+            <div>
+                <div class="acc-no" data-testid="detail-account-number">—</div>
+                <div class="small" style="color:#cdd9f5">Available balance</div>
+                <div class="acc-bal" data-testid="detail-account-balance"><span class="loader"></span></div>
+            </div>
+            <div class="acc-foot"><span data-testid="detail-account-holder">{{ auth()->user()->name }}</span><span>IFSC QANX0001001</span></div>
+        </div>
+
+        <div class="card" style="margin:0">
+            <h2>Account services</h2>
+            <div style="display:grid;gap:10px">
+                <a href="/transfer" class="btn btn-primary" id="transfer-from-here" data-testid="transfer-from-account"><svg class="ic"><use href="#i-send"/></svg> Transfer money</a>
+                <button type="button" class="btn btn-ghost" id="download-statement" data-testid="download-statement">
+                    <svg class="ic"><use href="#i-download"/></svg> Download CSV statement
+                    @unless (auth()->user()->hasPremiumFeature('statement_download'))
+                        <span class="badge badge-premium" data-testid="statement-premium-lock">Premium</span>
+                    @endunless
+                </button>
+            </div>
+            <dl class="kv" style="margin-top:16px;grid-template-columns:110px 1fr">
+                <dt>Branch</dt><dd>Kochi Main</dd>
+                <dt>IFSC</dt><dd class="mono">QANX0001001</dd>
+                <dt>Opened</dt><dd data-testid="detail-opened">—</dd>
+            </dl>
+        </div>
     </div>
 
     <div class="card" style="margin-top:20px">
-        <div class="card-header">
-            <h2>Transactions</h2>
-            <button type="button" class="btn btn-ghost btn-sm" id="download-statement" data-testid="download-statement">Download CSV statement</button>
-        </div>
+        <div class="section-title"><h2>Transactions</h2></div>
 
-        <form id="txn-filters" class="filters" data-testid="txn-filters">
-            <div class="form-group">
-                <label for="f-type">Type</label>
-                <select id="f-type" name="type" data-testid="filter-type">
-                    <option value="">All</option><option value="credit">Credit</option><option value="debit">Debit</option>
-                </select>
+        <form id="txn-filters" data-testid="txn-filters">
+            <div class="chips" style="margin-bottom:14px" data-testid="type-chips">
+                <button type="button" class="chip active" data-type="" data-testid="chip-all">All</button>
+                <button type="button" class="chip" data-type="credit" data-testid="chip-credit">Money in</button>
+                <button type="button" class="chip" data-type="debit" data-testid="chip-debit">Money out</button>
             </div>
-            <div class="form-group">
-                <label for="f-category">Category</label>
-                <select id="f-category" name="category" data-testid="filter-category">
-                    <option value="">All</option><option value="transfer">Transfer</option><option value="deposit">Deposit</option>
-                    <option value="withdrawal">Withdrawal</option><option value="loan_disbursal">Loan disbursal</option><option value="payment">Payment</option>
-                </select>
+            <input type="hidden" name="type" id="f-type" data-testid="filter-type">
+            <div class="filters">
+                <div class="form-group">
+                    <label for="f-category">Category</label>
+                    <select id="f-category" name="category" data-testid="filter-category">
+                        <option value="">All categories</option><option value="transfer">Transfer</option><option value="deposit">Deposit</option>
+                        <option value="withdrawal">Withdrawal</option><option value="loan_disbursal">Loan disbursal</option><option value="payment">Payment</option>
+                    </select>
+                </div>
+                <div class="form-group"><label for="f-from">From</label><input type="date" id="f-from" name="from" data-testid="filter-from"></div>
+                <div class="form-group"><label for="f-to">To</label><input type="date" id="f-to" name="to" data-testid="filter-to"></div>
+                <div class="form-group" style="flex:1"><label for="f-search">Search</label><input type="search" id="f-search" name="search" placeholder="Reference or description" data-testid="filter-search"></div>
+                <button type="submit" class="btn btn-primary" data-testid="filter-apply">Apply</button>
+                <button type="reset" class="btn btn-ghost" data-testid="filter-reset">Reset</button>
             </div>
-            <div class="form-group"><label for="f-from">From</label><input type="date" id="f-from" name="from" data-testid="filter-from"></div>
-            <div class="form-group"><label for="f-to">To</label><input type="date" id="f-to" name="to" data-testid="filter-to"></div>
-            <div class="form-group"><label for="f-search">Search</label><input type="search" id="f-search" name="search" placeholder="Reference / description" data-testid="filter-search"></div>
-            <button type="submit" class="btn btn-primary" data-testid="filter-apply">Apply</button>
-            <button type="reset" class="btn btn-ghost" data-testid="filter-reset">Reset</button>
         </form>
         <div class="alert alert-error hidden" id="txn-error" data-testid="txn-error"></div>
 
         <div class="table-wrap">
             <table data-testid="transactions-table">
-                <thead><tr><th>Date</th><th>Reference</th><th>Description</th><th>Category</th><th class="right">Amount</th><th class="right">Balance</th></tr></thead>
+                <thead><tr><th>Date</th><th>Description</th><th>Reference</th><th class="right">Amount</th><th class="right">Balance</th></tr></thead>
                 <tbody id="txn-body"></tbody>
             </table>
         </div>
@@ -52,16 +76,20 @@
 <script>
 const ACCOUNT_ID = {{ (int) $accountId }};
 const filtersForm = document.getElementById('txn-filters');
+const { money, date, esc, icon } = QN;
 let page = 1;
 
 async function loadAccount() {
     try {
         const { account } = await QN.api('GET', `/accounts/${ACCOUNT_ID}`);
+        const card = document.getElementById('detail-card');
+        card.classList.add(account.type, account.status);
         document.querySelector('[data-testid="detail-account-number"]').textContent = account.account_number;
-        document.querySelector('[data-testid="detail-account-type"]').innerHTML = `<span style="text-transform:capitalize">${QN.esc(account.type)}</span> ${QN.badge(account.status)}`;
-        document.querySelector('[data-testid="detail-account-balance"]').textContent = QN.money(account.balance);
+        document.querySelector('[data-testid="detail-account-type"]').innerHTML = `${esc(account.type)} account · ${QN.badge(account.status)}`;
+        document.querySelector('[data-testid="detail-account-balance"]').textContent = money(account.balance);
+        document.querySelector('[data-testid="detail-opened"]').textContent = date(account.approved_at || account.created_at, false);
     } catch (e) {
-        document.querySelector('.content').innerHTML = `<div class="alert alert-error" data-testid="account-not-found">${QN.esc(e.message)}</div>`;
+        document.querySelector('.c-content').innerHTML = `<div class="card"><div class="alert alert-error" data-testid="account-not-found">${esc(e.message)}</div><a href="/accounts" class="btn btn-ghost">Back to accounts</a></div>`;
         throw e;
     }
 }
@@ -70,18 +98,23 @@ async function loadTransactions() {
     const body = document.getElementById('txn-body');
     const err = document.getElementById('txn-error');
     err.classList.add('hidden');
-    body.innerHTML = QN.loadingRow(6);
+    body.innerHTML = QN.loadingRow(5);
     try {
         const res = await QN.api('GET', `/accounts/${ACCOUNT_ID}/transactions` + QN.qs({ ...QN.formData(filtersForm), page, per_page: 10 }));
         body.innerHTML = res.data.length ? res.data.map(t => `
-            <tr data-testid="txn-row-${QN.esc(t.reference)}">
-                <td class="nowrap">${QN.date(t.created_at)}</td>
-                <td class="mono" data-testid="txn-reference">${QN.esc(t.reference)}</td>
-                <td data-testid="txn-description">${QN.esc(t.description)}${t.counterparty_account ? `<div class="hint" style="margin:2px 0 0">${t.type === 'debit' ? 'To' : 'From'}: ${QN.esc(t.counterparty_account)}</div>` : ''}</td>
-                <td>${QN.badge(t.category)}</td>
-                <td class="right amount-${t.type}" data-testid="txn-amount">${t.type === 'debit' ? '-' : '+'}${QN.money(t.amount)}</td>
-                <td class="right" data-testid="txn-balance-after">${QN.money(t.balance_after)}</td>
-            </tr>`).join('') : QN.emptyRow(6, 'No transactions match your filters.', 'txn-empty');
+            <tr data-testid="txn-row-${esc(t.reference)}">
+                <td class="nowrap">${date(t.created_at)}</td>
+                <td>
+                    <div style="display:flex;gap:10px;align-items:center">
+                        <span class="txn-icon ${t.type}" style="width:34px;height:34px;border-radius:10px">${icon(t.type === 'credit' ? 'in' : 'out', 'ic ic-sm')}</span>
+                        <div><div data-testid="txn-description" style="font-weight:600">${esc(t.description)}</div>
+                        <div class="txn-meta">${esc(t.category.replace('_', ' '))}${t.counterparty_account ? ` · ${t.type === 'debit' ? 'To' : 'From'} ${esc(t.counterparty_account)}` : ''}</div></div>
+                    </div>
+                </td>
+                <td class="mono small" data-testid="txn-reference">${esc(t.reference)}</td>
+                <td class="right amount-${t.type}" data-testid="txn-amount">${t.type === 'debit' ? '−' : '+'}${money(t.amount)}</td>
+                <td class="right" data-testid="txn-balance-after">${money(t.balance_after)}</td>
+            </tr>`).join('') : QN.emptyRow(5, 'No transactions match your filters.', 'txn-empty');
         QN.pagination(document.getElementById('txn-pagination'), res.meta, (p) => { page = p; loadTransactions(); }, 'txn-pagination');
     } catch (e) {
         body.innerHTML = '';
@@ -90,15 +123,29 @@ async function loadTransactions() {
     }
 }
 
+document.querySelectorAll('[data-type]').forEach(chip => chip.addEventListener('click', () => {
+    document.querySelectorAll('[data-type]').forEach(c => c.classList.toggle('active', c === chip));
+    document.getElementById('f-type').value = chip.dataset.type;
+    page = 1; loadTransactions();
+}));
 filtersForm.addEventListener('submit', (e) => { e.preventDefault(); page = 1; loadTransactions(); });
-filtersForm.addEventListener('reset', () => setTimeout(() => { page = 1; loadTransactions(); }));
+filtersForm.addEventListener('reset', () => setTimeout(() => {
+    document.querySelectorAll('[data-type]').forEach(c => c.classList.toggle('active', c.dataset.type === ''));
+    document.getElementById('f-type').value = '';
+    page = 1; loadTransactions();
+}));
 
 document.getElementById('download-statement').addEventListener('click', async () => {
     const url = `/api/v1/accounts/${ACCOUNT_ID}/statement` + QN.qs(QN.formData(filtersForm));
     const res = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'text/csv, application/json' } });
     if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        QN.toast(data.message || 'Could not download statement.', 'error');
+        if (data.error_code === 'PREMIUM_REQUIRED') {
+            const { confirmed } = await QN.confirm({ title: 'Premium feature', message: data.message, confirmText: 'View plans' });
+            if (confirmed) window.location.href = '/plans';
+        } else {
+            QN.toast(data.message || 'Could not download statement.', 'error');
+        }
         return;
     }
     const blob = await res.blob();
@@ -108,6 +155,7 @@ document.getElementById('download-statement').addEventListener('click', async ()
     QN.toast('Statement downloaded.');
 });
 
+document.getElementById('transfer-from-here').href = `/transfer?from=${ACCOUNT_ID}`;
 loadAccount().then(loadTransactions);
 </script>
 @endpush
