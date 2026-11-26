@@ -113,6 +113,22 @@ Authentication: `POST /auth/login` → `{ token }`, then send `Authorization: Be
 - Login and register are classic server-rendered forms; all other pages render from API calls (good for `page.route()` / `waitForResponse()`).
 - Checkout has a simulated processing delay (`PAYMENT_DELAY_MS`, 1.5s) so the loading states are observable.
 
+### Customer UI patterns worth automating
+| Pattern | Where | Hooks |
+|---|---|---|
+| Profile dropdown menu (logout lives inside it) | header | `profile-menu-toggle`, `profile-menu`, `logout-button` |
+| Show/hide balance (remembered in `localStorage`) | home | `toggle-balance`, `stat-total-balance-value[data-hidden]` |
+| Multi-step wizard: Details → Review → Done | transfer | `transfer-submit`, `transfer-review`, `transfer-back`, `transfer-confirm`, `transfer-result` |
+| Quick-amount chips, radio cards | transfer, accounts, KYC | `quick-amount-5000`, `mode-own`, `open-account-type-savings`, `kyc-id-type-PAN` |
+| Deep links with query params | transfer | `/transfer?from=<accountId>&to=<accountNumber>` |
+| Range sliders synced with inputs, debounced live API call | loans | `loan-amount-slider`, `loan-tenure-slider`, `emi-value` |
+| Client-side search/filter (no API call) | payees | `payee-search` |
+| Filter chips + filters + pagination | account details | `chip-credit`, `chip-debit`, `filter-*`, `txn-pagination-next` |
+| Disabled-until-ready / consent-gated buttons | checkout, KYC | `pay-button`, `kyc-consent` → `kyc-submit` |
+| Live card preview, full-screen processing overlay, retry | checkout | `card-preview-*`, `payment-processing`, `retry-payment` |
+| Password show/hide + strength meter | login, register | `login-password-toggle`, `password-strength-label[data-strength]` |
+| Mobile layout (≤760px): bottom tab bar replaces top nav | all customer pages | `mobile-tabbar`, `mnav-*` |
+
 ---
 
 ## Local setup
