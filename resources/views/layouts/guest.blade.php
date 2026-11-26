@@ -3,10 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title') · QA Nexus Bank</title>
+    <title>@yield('title') · QA Nexus</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ config('app.asset_version') }}">
     <link rel="stylesheet" href="{{ asset('css/customer.css') }}?v={{ config('app.asset_version') }}">
 </head>
@@ -14,10 +15,7 @@
 @include('partials.icons')
 <div class="auth-split">
     <aside class="auth-visual" data-testid="auth-visual">
-        <a href="/login" class="c-brand" data-testid="brand-logo">
-            <span class="brand-mark">QN</span>
-            <span class="c-brand-text">QA Nexus<small>Bank</small></span>
-        </a>
+        @include('partials.logo', ['href' => '/login', 'size' => 44, 'light' => true])
 
         <div>
             <h1>Banking that keeps up with you.</h1>
