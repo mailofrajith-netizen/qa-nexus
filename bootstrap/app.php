@@ -1,5 +1,9 @@
 <?php
 
+use App\Exceptions\BusinessException;
+use App\Http\Middleware\EnsureActiveUser;
+use App\Http\Middleware\EnsureRole;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,10 +17,32 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Lets the browser UI call /api/* with its session cookie (Sanctum SPA auth),
+        // while API clients (Playwright request context, Postman) use Bearer tokens.
+        $middleware->statefulApi();
+
+        $middleware->alias([
+            'role' => EnsureRole::class,
+            'active' => EnsureActiveUser::class,
+        ]);
+
+        $middleware->redirectGuestsTo('/login');
+        $middleware->redirectUsersTo('/dashboard');
+
+        // Hostinger / proxies
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Business rule violations are expected outcomes, not errors.
+        $exceptions->dontReport(BusinessException::class);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json(['message' => 'Unauthenticated.', 'error_code' => 'UNAUTHENTICATED'], 401);
+            }
+        });
     })->create();
