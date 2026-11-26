@@ -1,0 +1,78 @@
+name: Deploy to Production (Hostinger)
+
+# Release-based (atomic) deployment:
+#   ~/qanexus-app/releases/<id>   immutable build per deploy
+#   ~/qanexus-app/shared/.env     environment (never in git)
+#   ~/qanexus-app/shared/storage  logs, sessions, cache (persist across releases)
+#   ~/qanexus-app/current  ->  releases/<id>   (switched only after migrations succeed)
+#   public_html/qanexus    ->  ~/qanexus-app/current/public
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Build & deploy
+    needs: ci
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://qanexus.arizensitsolutions.com
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql
+          coverage: none
+
+      - name: Install production dependencies
+        run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+
+      - name: Build release archive
+        id: build
+        run: |
+          RELEASE="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+          echo "$RELEASE" > RELEASE
+          tar --exclude='./.git' --exclude='./.github' --exclude='./tests' --exclude='./node_modules' \
+              --exclude='./storage' --exclude='./.env' --exclude='./.env.*' --exclude='./bootstrap/cache/*.php' \
+              -czf "/tmp/release.tgz" .
+          ls -lh /tmp/release.tgz
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Upload & activate release
+        env:
+          SSH: ssh -i ~/.ssh/deploy_key -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+          RELEASE: ${{ steps.build.outputs.release }}
+        run: |
+          scp -i ~/.ssh/deploy_key -P "${{ secrets.SSH_PORT }}" /tmp/release.tgz \
+              "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/tmp/qanexus-$RELEASE.tgz"
+          $SSH "mkdir -p ~/qanexus-app/releases/$RELEASE && tar -xzf /tmp/qanexus-$RELEASE.tgz -C ~/qanexus-app/releases/$RELEASE && rm /tmp/qanexus-$RELEASE.tgz"
+          $SSH "bash ~/qanexus-app/releases/$RELEASE/deploy/remote-deploy.sh $RELEASE"
+
+      - name: Health check
+        run: |
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /tmp/health.json -w "%{http_code}" https://qanexus.arizensitsolutions.com/api/v1/health || true)
+            echo "attempt $i -> $code"; cat /tmp/health.json || true; echo
+            [ "$code" = "200" ] && exit 0
+            sleep 5
+          done
+          echo "::error::Health check failed — run the Rollback workflow."
+          exit 1
