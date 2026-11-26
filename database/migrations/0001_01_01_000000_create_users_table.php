@@ -16,7 +16,12 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
+            $table->string('phone', 20)->nullable();
             $table->string('password');
+            $table->string('role', 20)->default('customer')->index(); // admin | officer | customer
+            $table->string('status', 20)->default('active');           // active | inactive
+            $table->string('kyc_status', 20)->default('not_submitted'); // not_submitted | pending | verified | rejected
+            $table->timestamp('last_login_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
