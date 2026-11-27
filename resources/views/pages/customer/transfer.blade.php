@@ -100,6 +100,7 @@
             </dl>
             <div class="btn-group" style="justify-content:center">
                 <button type="button" class="btn btn-ghost" onclick="window.print()" data-testid="print-receipt"><svg class="ic"><use href="#i-printer"/></svg> Print receipt</button>
+                <a href="#" target="_blank" rel="noopener" class="btn btn-ghost" id="open-receipt" data-testid="open-receipt"><svg class="ic"><use href="#i-file"/></svg> Open receipt (new tab)</a>
                 <button type="button" class="btn btn-primary" id="new-transfer" data-testid="transfer-new">Make another transfer</button>
             </div>
         </div>
@@ -220,6 +221,7 @@ document.getElementById('review-confirm').addEventListener('click', async (e) =>
         document.querySelector('[data-testid="result-to"]').textContent = t.to_account;
         document.querySelector('[data-testid="result-date"]').textContent = QN.date(t.created_at);
         document.querySelector('[data-testid="result-balance"]').textContent = money(t.balance_after);
+        document.getElementById('open-receipt').href = `/receipts/${encodeURIComponent(t.reference)}`;
         setStep(3);
         QN.toast(res.message);
         loadLimits();

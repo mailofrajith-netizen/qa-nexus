@@ -35,7 +35,8 @@
         }
         const data = res.status === 204 ? null : await res.json().catch(() => null);
         if (res.status === 401) {
-            window.location.href = '/login';
+            // Session ended elsewhere (logout in another tab, revoked, expired, cookies cleared).
+            window.location.href = '/login?expired=1';
             throw new ApiError(401, data);
         }
         if (res.status === 419) {

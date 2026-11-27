@@ -69,6 +69,20 @@
             </form>
         </div>
     </div>
+
+    <div class="card" style="margin-top:20px" data-testid="sessions-card">
+        <div class="section-title">
+            <h2>Where you're logged in</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="revoke-others" data-testid="sessions-revoke-others">Sign out all other sessions</button>
+        </div>
+        <p class="muted small" style="margin-top:0">Browser sessions and API tokens for your user. Signing a session out logs that browser or client out on its next request.</p>
+        <div class="table-wrap">
+            <table data-testid="sessions-table">
+                <thead><tr><th>Device</th><th>Type</th><th>IP address</th><th>Last active</th><th></th></tr></thead>
+                <tbody id="sessions-body"></tbody>
+            </table>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
@@ -78,5 +92,32 @@ QN.bindForm('profile-form', 'PUT', '/profile', (res) => {
     document.querySelector('[data-testid="profile-display-name"]').textContent = res.user.name;
 });
 QN.bindForm('password-form', 'PUT', '/profile/password', (res, form) => form.reset());
+
+async function loadSessions() {
+    const body = document.getElementById('sessions-body');
+    body.innerHTML = QN.loadingRow(5);
+    try {
+        const { data } = await QN.api('GET', '/sessions');
+        body.innerHTML = data.length ? data.map(s => `
+            <tr data-testid="session-row-${QN.esc(s.id)}" data-current="${s.is_current}" data-type="${s.type}">
+                <td data-testid="session-device">${QN.esc(s.device)} ${s.is_current ? '<span class="badge badge-active" data-testid="session-current">This device</span>' : ''}</td>
+                <td>${s.type === 'web' ? 'Browser' : 'API'}</td>
+                <td class="mono">${QN.esc(s.ip_address || '—')}</td>
+                <td data-testid="session-last-active">${QN.date(s.last_active_at)}</td>
+                <td>${s.is_current ? '' : `<button class="btn btn-ghost btn-sm" data-revoke="${QN.esc(s.id)}" data-testid="session-revoke-${QN.esc(s.id)}">Sign out</button>`}</td>
+            </tr>`).join('') : QN.emptyRow(5, 'No active sessions.', 'sessions-empty');
+        body.querySelectorAll('[data-revoke]').forEach(btn => btn.onclick = () => QN.action({
+            method: 'DELETE', url: `/sessions/${btn.dataset.revoke}`, title: 'Sign out this session?',
+            message: 'That browser or API client will be logged out on its next request.', confirmText: 'Sign out', danger: true, done: loadSessions,
+        }));
+    } catch (e) {
+        body.innerHTML = QN.emptyRow(5, e.message, 'sessions-error');
+    }
+}
+document.getElementById('revoke-others').onclick = () => QN.action({
+    url: '/sessions/revoke-others', title: 'Sign out all other sessions?',
+    message: 'Every other browser and API token for your user will be logged out.', confirmText: 'Sign out others', danger: true, done: loadSessions,
+});
+loadSessions();
 </script>
 @endpush

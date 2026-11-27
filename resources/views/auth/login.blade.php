@@ -8,6 +8,9 @@
     @if (session('status'))
         <div class="alert alert-success" data-testid="login-status">{{ session('status') }}</div>
     @endif
+    @if (request()->boolean('expired') && ! $errors->any() && ! session('status'))
+        <div class="alert alert-error" data-testid="login-session-expired" role="alert">Your session has ended. Please log in again.</div>
+    @endif
     @if ($errors->any())
         <div class="alert alert-error" data-testid="login-error" role="alert">{{ $errors->first() }}</div>
     @endif
@@ -43,5 +46,6 @@
 
     <div class="demo-box" data-testid="demo-credentials">
         <strong>Practice environment.</strong> Seeded users such as <code>john@qanexus.test</code> share the password <code>Password@123</code> — see the project README for all roles.
+        <br><a href="/docs" data-testid="docs-link">Test cases &amp; automation docs →</a>
     </div>
 @endsection

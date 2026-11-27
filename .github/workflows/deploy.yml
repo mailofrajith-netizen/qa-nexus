@@ -76,3 +76,21 @@ jobs:
           done
           echo "::error::Health check failed — run the Rollback workflow."
           exit 1
+
+      # Optional: start the Playwright suite in the separate automation repository after every
+      # successful deploy. Set repo variable AUTOMATION_REPO (e.g. "owner/qa-nexus-automation") and
+      # secret AUTOMATION_DISPATCH_TOKEN (fine-grained PAT with "Contents: read & write" on that repo).
+      # The automation workflow listens with:  on: repository_dispatch: types: [qanexus-deployed]
+      - name: Trigger automation suite
+        if: ${{ vars.AUTOMATION_REPO != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMATION_DISPATCH_TOKEN }}
+          RELEASE: ${{ steps.build.outputs.release }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::AUTOMATION_DISPATCH_TOKEN not set; skipping."; exit 0; fi
+          gh api "repos/${{ vars.AUTOMATION_REPO }}/dispatches" \
+            -f event_type=qanexus-deployed \
+            -f "client_payload[release]=$RELEASE" \
+            -f "client_payload[sha]=$GITHUB_SHA" \
+            -f "client_payload[base_url]=https://qanexus.arizensitsolutions.com"
+          echo "Dispatched qanexus-deployed to ${{ vars.AUTOMATION_REPO }} (release $RELEASE)"

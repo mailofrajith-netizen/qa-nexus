@@ -1,9 +1,14 @@
 <?php
 
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\DocsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect(auth()->check() ? '/dashboard' : '/login'));
+
+// Public test documentation (served from /docs in the repo)
+Route::get('/docs', [DocsController::class, 'index'])->name('docs.index');
+Route::get('/docs/{slug}', [DocsController::class, 'show'])->name('docs.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -30,6 +35,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::view('/plans', 'pages.customer.plans')->name('plans');
         Route::get('/checkout/{planId}', fn (int $planId) => view('pages.customer.checkout', ['planId' => $planId]))
             ->whereNumber('planId')->name('checkout');
+        // Printable transaction receipt, opened in a NEW TAB from the transfer result / transaction list.
+        Route::get('/receipts/{reference}', fn (string $reference) => view('pages.customer.receipt', ['reference' => $reference]))
+            ->where('reference', '[A-Za-z0-9]{6,40}')->name('receipt');
     });
 
     Route::middleware('role:officer,admin')->prefix('officer')->name('officer.')->group(function () {
