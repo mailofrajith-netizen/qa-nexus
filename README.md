@@ -130,6 +130,14 @@ Optional fields: `name`, `email` (must end `@autotest.qanexus.test`), `password`
 - Business error: `{ "message", "error_code" }`. 422 is a rule violation, 404 means not found or not yours, 403 is `FORBIDDEN` / `PREMIUM_REQUIRED` / `USER_INACTIVE`, 401 is `UNAUTHENTICATED`.
 - Payment declined: **402** `{ "message", "error_code", "payment": {...} }`
 
+## Test docs (public)
+The HTML files in `docs/` are served without login and ship with every deploy:
+- `/docs`: index (`docs-list`, `doc-link-<slug>`), linked from the login page (`docs-link`)
+- `/docs/phase1-shortlist`: the 14 Phase 1 cases to automate by hand
+- `/docs/test-cases`: the full test-case catalogue
+
+To publish a new doc, add the file to `docs/` and an entry to `DocsController::DOCS`.
+
 ## UI automation hooks
 - Every interactive element has a `data-testid` (e.g. `login-email`, `transfer-submit`, `pay-button`).
 - Table rows: `txn-row-<reference>`, `account-row-<number>`, `user-row-<email>`, `card-row-<number>`.

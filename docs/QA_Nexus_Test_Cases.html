@@ -49,7 +49,7 @@ header.hero p{margin:0;color:#c9d6f2;max-width:780px}
 .stat b{display:block;font-size:22px;font-weight:900;color:#fff}
 .stat span{font-size:12px;color:#c9d6f2}
 nav.toc{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--border)}
-nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px}
+nav.toc .wrap{max-width:1320px;display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px}
 nav.toc a{white-space:nowrap;color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px}
 nav.toc a:hover{background:var(--surface-2);color:var(--text)}
 nav.toc .sp{flex:1}
@@ -132,6 +132,58 @@ details.tc>summary::-webkit-details-marker{display:none}
 .newfeat td:first-child{font-weight:700}
 footer{color:var(--muted);font-size:13px;padding:30px 0 50px}
 .hidden{display:none!important}
+/* ---- Sidebar + collapsible layout ---- */
+.layout{max-width:1320px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;align-items:start}
+.side{position:sticky;top:56px;max-height:calc(100vh - 70px);overflow-y:auto;margin:20px 0;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+.side h4{margin:12px 8px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.side h4:first-child{margin-top:4px}
+.navlink{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--text);border-radius:8px;padding:7px 8px;cursor:pointer;text-decoration:none}
+.navlink:hover{background:var(--surface-2)}
+.navlink.active{background:var(--ph1-bg);color:var(--ph1)}
+/* Light blue menu with dark hover (same in light and dark themes); scrollbar hidden but still scrollable */
+.side{background:#e3edfc;border-color:#c5d6f3;scrollbar-width:none;-ms-overflow-style:none}
+.side::-webkit-scrollbar{display:none}
+.side .navlink{color:#14306b;font-weight:700}
+.side .navlink:hover{background:#14306b;color:#fff}
+.side .navlink.active{background:#0d1f4a;color:#fff}
+.side .navlink .n{color:#4a5f8f}
+.side .navlink:hover .n,.side .navlink.active .n{color:#c9d6f2}
+.side h4.modtitle{color:#c62828;font-weight:900;font-size:12.5px;margin:6px 8px 8px}
+header.hero .wrap{max-width:1320px}
+.navlink .n{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted)}
+.who{width:8px;height:8px;border-radius:50%;flex:none;background:var(--cl);display:inline-block}
+.who.you{background:var(--you)}
+.chev{display:inline-block;width:12px;flex:none;color:var(--muted);font-size:10px;transition:transform .15s}
+details>summary{list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details[open]>summary .chev{transform:rotate(90deg)}
+.sub{margin:2px 0 6px 22px;border-left:1px solid var(--border);padding-left:6px}
+.sub a{display:block;font-size:12.5px;color:var(--muted);text-decoration:none;padding:4px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub a:hover{background:var(--surface-2);color:var(--text)}
+.sub a b{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--brand-2);margin-right:4px}
+.legend{font-size:11.5px;color:var(--muted);margin:10px 8px 2px;display:flex;gap:12px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.main{min-width:0}
+details.sec{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin:16px 0;box-shadow:var(--shadow)}
+details.sec>summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 16px}
+details.sec>summary h2{margin:0;font-size:18px}
+details.sec>summary .hint{margin-left:auto;font-size:12.5px;color:var(--muted)}
+details.sec>.secbody{padding:0 16px 16px}
+details.sec .card{box-shadow:none}
+details.modgrp{border:1px solid var(--border);border-radius:12px;margin:8px 0;background:var(--bg)}
+details.modgrp>summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px}
+details.modgrp>summary h3{margin:0;font-size:15.5px}
+details.modgrp>summary .desc{color:var(--muted);font-size:12.5px;flex-basis:100%;padding-left:22px}
+details.modgrp>.grpbody{padding:0 10px 8px}
+#menu{display:none}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .side{position:fixed;z-index:20;top:0;left:0;bottom:0;width:min(300px,86vw);max-height:none;margin:0;border-radius:0;transform:translateX(-105%);transition:transform .2s}
+  body.menu-open .side{transform:none}
+  body.menu-open::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
+  #menu{display:inline-block}
+}
+@media print{.side{display:none!important}.layout{display:block}}
 @media print{
   nav.toc,.toolbar,.noprint{display:none!important}
   body{background:#fff}
@@ -158,11 +210,8 @@ footer{color:var(--muted);font-size:13px;padding:30px 0 50px}
 
 <nav class="toc">
   <div class="wrap">
-    <a href="#topics">Learning flags</a>
-    <a href="#newfeatures">New product support</a>
-    <a href="#planner">Manual vs Claude plan</a>
-    <a href="#cases">Test cases</a>
-    <a href="#framework">Framework notes</a>
+    <button class="btn noprint" id="menu" aria-controls="side">☰ Menu</button>
+    <button class="btn noprint" id="openall">Expand all sections</button>
     <span class="sp"></span>
     <button class="btn noprint" id="theme">Theme</button>
     <button class="btn noprint" id="csv">Export CSV</button>
@@ -170,19 +219,19 @@ footer{color:var(--muted);font-size:13px;padding:30px 0 50px}
   </div>
 </nav>
 
-<main class="wrap">
+<div class="layout">
+<aside class="side noprint" id="side" aria-label="Sections and modules"></aside>
+<main class="main">
 
-<section id="topics">
-  <h2>Learning flags</h2>
+<details class="sec" id="topics"><summary><span class="chev">▶</span><h2>Learning flags</h2><span class="hint">Phase 1 and Phase 2 topics</span></summary><div class="secbody">
   <p class="lead">A case is flagged with <span class="tag t-ph1">Phase 1</span> topics only when it teaches something beyond basic locate/fill/assert. Cases marked <span class="tag t-ph1">★</span> are the best case to learn that topic first. Cases tagged <span class="tag t-type">Pattern</span> repeat skills already practised, so they are ideal for Claude to automate in your pattern. <b>Phase 1</b> topics are mandatory for your manual automation. <b>Phase 2</b> flags show additional topics that come up naturally in this product; note them for your Phase 2 plan.</p>
   <h3 style="margin-top:14px">Phase 1: must-do (your learned topics)</h3>
   <div class="topics" id="ph1topics"></div>
   <h3 style="margin-top:20px">Phase 2: additional scope flagged in this product</h3>
   <div class="topics" id="ph2topics"></div>
-</section>
+</div></details>
 
-<section id="newfeatures">
-  <h2>New product support built for Phase 1</h2>
+<details class="sec" id="newfeatures"><summary><span class="chev">▶</span><h2>New product support built for Phase 1</h2><span class="hint">What was added to the app</span></summary><div class="secbody">
   <p class="lead">These gaps were found while mapping your Phase 1 topics to the app and are now built into the product (branch <code>feature/phase1-automation-support</code>). Cases that use them are tagged <span class="tag t-new">NEW</span>.</p>
   <div class="card tw">
     <table class="t newfeat">
@@ -197,18 +246,16 @@ footer{color:var(--muted);font-size:13px;padding:30px 0 50px}
       </tbody>
     </table>
   </div>
-</section>
+</div></details>
 
-<section id="planner">
-  <h2>Manual vs Claude plan</h2>
+<details class="sec" id="planner"><summary><span class="chev">▶</span><h2>Manual vs Claude plan</h2><span class="hint">Pick your manual modules</span></summary><div class="secbody">
   <p class="lead">Pick the modules you will automate yourself. The coverage bar shows whether your picks cover every Phase 1 topic. Every other module is marked for Claude, to be written in the same pattern and structure as your scripts. The recommended picks are preselected: three product modules plus the two framework-foundation tracks (test-data API and CI), which every other suite will reuse.</p>
   <div class="planner" id="planner-grid"></div>
   <div class="cov" id="coverage"></div>
   <div class="callout" id="gapnote"></div>
-</section>
+</div></details>
 
-<section id="cases">
-  <h2>Test cases</h2>
+<details class="sec" id="cases" open><summary><span class="chev">▶</span><h2>Test cases</h2><span class="hint">Grouped by module</span></summary><div class="secbody">
   <p class="lead">Click a case to see preconditions, steps, expected result and its learning note. Filters are combined.</p>
   <div class="toolbar noprint">
     <input type="search" id="q" placeholder="Search ID, title, steps…" aria-label="Search test cases">
@@ -222,10 +269,9 @@ footer{color:var(--muted);font-size:13px;padding:30px 0 50px}
     <span class="count" id="count"></span>
   </div>
   <div id="list"></div>
-</section>
+</div></details>
 
-<section id="framework">
-  <h2>Framework &amp; data notes</h2>
+<details class="sec" id="framework"><summary><span class="chev">▶</span><h2>Framework &amp; data notes</h2><span class="hint">Folder layout and data rules</span></summary><div class="secbody">
   <div class="grid2">
     <div class="card">
       <h3>Suggested hybrid-framework layout</h3>
@@ -258,11 +304,12 @@ footer{color:var(--muted);font-size:13px;padding:30px 0 50px}
       </ul>
     </div>
   </div>
-</section>
+</div></details>
 
 </main>
+</div>
 
-<footer class="wrap">QA Nexus Bank test-case catalogue · generated from the application source (routes, validation rules, error codes, seed data and <code>data-testid</code> hooks).</footer>
+<footer class="wrap" style="max-width:1320px">QA Nexus Bank test-case catalogue · generated from the application source (routes, validation rules, error codes, seed data and <code>data-testid</code> hooks).</footer>
 
 <script>
 /* ---------------- Topic catalogue ---------------- */
@@ -598,7 +645,7 @@ function renderPlanner(){
   document.querySelectorAll('[data-mod]').forEach(cb => cb.addEventListener('change', () => {
     cb.checked ? selected.add(cb.dataset.mod) : selected.delete(cb.dataset.mod);
     store.set('qn-tc-modules', JSON.stringify([...selected]));
-    renderPlanner(); renderStats(); renderList();
+    renderPlanner(); renderStats(); renderList(); renderSide();
   }));
   const mine = CASES.filter(x=>selected.has(x.m));
   const gaps = [];
@@ -667,32 +714,86 @@ function caseHtml(x){
 
 function renderList(){
   const rows = filtered();
+  // Keep open module groups open across re-renders; open all matches while searching or filtering.
+  const openMods = new Set([...document.querySelectorAll('details.modgrp[open]')].map(d=>d.dataset.m));
+  const filtering = !!(document.getElementById('q').value.trim() || document.getElementById('fkey').checked ||
+    ['fmod','fpri','ftype','ftopic','fowner'].some(i=>document.getElementById(i).value));
   document.getElementById('count').textContent = `${rows.length} of ${CASES.length} cases`;
   let html = '';
   MODULES.forEach(([code,name,desc]) => {
     const cs = rows.filter(x=>x.m===code);
     if(!cs.length) return;
-    html += `<div class="modhead"><h3>${code} · ${esc(name)}</h3><span class="tag ${selected.has(code)?'t-you':'t-cl'}">${selected.has(code)?'You':'Claude'}</span><span class="desc">${esc(desc)} ${cs.length} case(s).</span></div>` + cs.map(caseHtml).join('');
+    html += `<details class="modgrp" id="mod-${code}" data-m="${code}" ${(openMods.has(code)||filtering)?'open':''}><summary><span class="chev">▶</span><h3>${code} · ${esc(name)}</h3><span class="tag ${selected.has(code)?'t-you':'t-cl'}">${selected.has(code)?'You':'Claude'}</span><span class="tag t-type">${cs.length} case(s)</span><span class="desc">${esc(desc)}</span></summary><div class="grpbody">` + cs.map(caseHtml).join('') + `</div></details>`;
   });
   document.getElementById('list').innerHTML = html || '<p class="lead">No cases match these filters.</p>';
 }
+
+/* ---------------- Sidebar ---------------- */
+const SECTIONS = [['topics','Learning flags'],['newfeatures','New product support'],['planner','Manual vs Claude plan'],['framework','Framework notes']];
+let activeNav = '';
+function renderSide(){
+  // Plain menu: one link per section and per module, no nested lists.
+  // Overview sections live in the content area (collapsible), so the menu lists modules only.
+  let h = `<h4 class="modtitle">Modules · ${CASES.length} cases</h4>`;
+  h += MODULES.map(([code,name]) => {
+    const n = CASES.filter(x=>x.m===code).length;
+    return `<a class="navlink" href="#mod-${code}" data-mod-open="${code}">${code} · ${esc(name)}<span class="n">${n}</span></a>`;
+  }).join('');
+  document.getElementById('side').innerHTML = h;
+  markNav(activeNav);
+}
+function markNav(key){
+  activeNav = key;
+  document.querySelectorAll('.side .navlink').forEach(a => a.classList.toggle('active', (a.dataset.sec || 'mod-'+a.dataset.modOpen) === key));
+}
+function openSection(id, el){
+  const sec = document.getElementById(id); if (sec) sec.open = true;
+  document.body.classList.remove('menu-open');
+  (el || sec).scrollIntoView({behavior:'smooth', block:'start'});
+}
+function openModule(code){
+  ['q','fmod','fpri','ftype','ftopic','fowner'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('fkey').checked=false;
+  renderList();
+  // Open only the chosen module group, expanded; close the rest.
+  document.querySelectorAll('details.modgrp').forEach(d => d.open = d.dataset.m === code);
+  markNav('mod-'+code);
+  openSection('cases', document.getElementById('mod-'+code));
+}
+document.getElementById('side').addEventListener('click', e => {
+  const a = e.target.closest('a[data-sec]');
+  if (a) { e.preventDefault(); markNav(a.dataset.sec); openSection(a.dataset.sec); return; }
+  const m = e.target.closest('a[data-mod-open]');
+  if (m) { e.preventDefault(); openModule(m.dataset.modOpen); }
+});
+document.getElementById('menu').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+document.addEventListener('keydown', e => { if (e.key==='Escape') document.body.classList.remove('menu-open'); });
+document.getElementById('openall').addEventListener('click', e => {
+  const open = e.target.textContent.startsWith('Expand');
+  document.querySelectorAll('details.sec').forEach(d=>d.open=open);
+  e.target.textContent = open ? 'Collapse all sections' : 'Expand all sections';
+});
 
 function jumpTo(id){
   ['q','fmod','fpri','ftype','ftopic','fowner'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('fkey').checked=false;
   renderList();
   const el = document.getElementById('tc-'+id);
-  if(el){ el.open = true; el.scrollIntoView({behavior:'smooth',block:'start'}); }
+  if(el){
+    el.open = true;
+    const grp = el.closest('details.modgrp'); if (grp) { grp.open = true; markNav('mod-'+grp.dataset.m); }
+    openSection('cases', el);
+  }
 }
 document.addEventListener('click', e => { const a = e.target.closest('[data-jump]'); if(a){ e.preventDefault(); jumpTo(a.dataset.jump); } });
 
 ['q','fmod','fpri','ftype','ftopic','fowner','fkey'].forEach(id => document.getElementById(id).addEventListener('input', renderList));
 document.getElementById('expand').addEventListener('click', e => {
   const open = e.target.textContent === 'Expand all';
-  document.querySelectorAll('details.tc').forEach(d=>d.open=open);
+  document.querySelectorAll('details.modgrp, details.tc').forEach(d=>d.open=open);
   e.target.textContent = open ? 'Collapse all' : 'Expand all';
 });
-window.addEventListener('beforeprint', () => document.querySelectorAll('details.tc').forEach(d=>d.open=true));
+window.addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d=>d.open=true));
 
 document.getElementById('csv').addEventListener('click', () => {
   const head = ['ID','Module','Module name','Priority','Type','Role','Title','Preconditions','Steps','Expected','Phase 1 topics','Phase 2 topics','Key learning case','Uses new feature','Owner','Learning note'];
@@ -711,7 +812,10 @@ document.getElementById('theme').addEventListener('click', () => {
   root.dataset.theme = dark ? 'light' : 'dark'; store.set('qn-tc-theme', root.dataset.theme);
 });
 
-fillFilters(); renderStats(); renderTopics(); renderPlanner(); renderList();
+fillFilters(); renderStats(); renderTopics(); renderPlanner(); renderList(); renderSide();
+if (location.hash.startsWith('#tc-')) jumpTo(location.hash.slice(4));
+else if (location.hash.startsWith('#mod-') && modName[location.hash.slice(5)]) openModule(location.hash.slice(5));
+else if (location.hash && document.getElementById(location.hash.slice(1)) instanceof HTMLDetailsElement) openSection(location.hash.slice(1));
 </script>
 </body>
 </html>
