@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Exceptions\BusinessException;
 use App\Models\Account;
 use App\Models\AuditLog;
+use App\Models\StatementExport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -80,8 +83,113 @@ class AccountController extends ApiController
         $this->validateFilters($request);
 
         $rows = $this->filteredTransactions($request, $account)->get();
-        $filename = 'statement_'.$account->account_number.'_'.now()->format('Ymd_His').'.csv';
         AuditLog::record('account.statement_downloaded', $account, ['rows' => $rows->count()]);
+
+        return $this->csvDownload($account, $rows);
+    }
+
+    /* ---------------- Async statement export (free for all customers) ---------------- */
+
+    /**
+     * POST /accounts/{id}/statement-exports  → 202 { export: { status: "processing", progress, ... } }
+     * Poll GET /statement-exports/{id} until status is "ready" (or "failed"), then download.
+     */
+    public function requestExport(Request $request, Account $account): JsonResponse
+    {
+        $this->authorizeOwner($request, $account);
+        $this->validateFilters($request);
+        if (! $account->account_number) {
+            throw new BusinessException('Statements are available once the account is approved.', 'ACCOUNT_INACTIVE');
+        }
+
+        $user = $request->user();
+        $cfg = config('services.statement_export');
+        $inProgress = StatementExport::where('user_id', $user->id)->where('status', 'processing')->get()
+            ->each(fn ($e) => $this->resolveExport($e))->where('status', 'processing')->count();
+        if ($inProgress >= $cfg['max_in_progress']) {
+            throw new BusinessException("You can have at most {$cfg['max_in_progress']} statement exports in progress.", 'EXPORT_LIMIT_REACHED', 429);
+        }
+
+        $export = StatementExport::create([
+            'reference' => 'STM'.now()->format('ymd').strtoupper(Str::random(8)),
+            'user_id' => $user->id,
+            'account_id' => $account->id,
+            'filters' => array_filter($request->only(['type', 'category', 'from', 'to', 'search']), fn ($v) => $v !== null && $v !== ''),
+            'status' => 'processing',
+            'ready_at' => now()->addSeconds(max(0, $cfg['processing_seconds'])),
+        ]);
+        AuditLog::record('account.statement_export_requested', $export, ['account' => $account->account_number]);
+
+        return response()->json([
+            'message' => 'Statement export started. It will be ready shortly.',
+            'export' => $this->resolveExport($export)->toApiArray(),
+            'poll_after_ms' => 2000,
+        ], 202)->header('Retry-After', '2');
+    }
+
+    /** GET /statement-exports — the customer's recent exports. */
+    public function exports(Request $request): JsonResponse
+    {
+        $exports = StatementExport::with('account')->where('user_id', $request->user()->id)->latest('id')->limit(10)->get()
+            ->each(fn ($e) => $this->resolveExport($e));
+
+        return response()->json(['data' => $exports->map->toApiArray()->values()]);
+    }
+
+    /** GET /statement-exports/{id} — poll this until status != processing. */
+    public function showExport(Request $request, int $id): JsonResponse
+    {
+        $export = $this->ownedExport($request, $id);
+
+        return response()->json(['export' => $this->resolveExport($export)->toApiArray()]);
+    }
+
+    /** GET /statement-exports/{id}/download — 409 EXPORT_NOT_READY while still processing. */
+    public function downloadExport(Request $request, int $id): StreamedResponse
+    {
+        $export = $this->resolveExport($this->ownedExport($request, $id));
+        if ($export->status === 'processing') {
+            throw new BusinessException('The statement is still being generated. Try again shortly.', 'EXPORT_NOT_READY', 409);
+        }
+        if ($export->status === 'failed') {
+            throw new BusinessException('This export failed: no transactions match the selected filters.', 'EXPORT_FAILED', 409);
+        }
+
+        $request->query->replace($export->filters ?? []);
+        $rows = $this->filteredTransactions($request, $export->account)->get();
+        $export->forceFill(['downloaded_at' => now()])->save();
+        AuditLog::record('account.statement_export_downloaded', $export, ['rows' => $rows->count()]);
+
+        return $this->csvDownload($export->account, $rows);
+    }
+
+    private function ownedExport(Request $request, int $id): StatementExport
+    {
+        $export = StatementExport::with('account')->where('id', $id)->where('user_id', $request->user()->id)->first();
+        if (! $export) {
+            throw new BusinessException('Statement export not found.', 'EXPORT_NOT_FOUND', 404);
+        }
+
+        return $export;
+    }
+
+    /** Moves a processing export to ready/failed once its processing time has elapsed. */
+    private function resolveExport(StatementExport $export): StatementExport
+    {
+        if ($export->status === 'processing' && now()->gte($export->ready_at)) {
+            $probe = Request::create('/', 'GET', $export->filters ?? []);
+            $count = $this->filteredTransactions($probe, $export->account)->count();
+            $export->forceFill($count > 0
+                ? ['status' => 'ready', 'row_count' => $count]
+                : ['status' => 'failed', 'row_count' => 0, 'failure_code' => 'NO_TRANSACTIONS'])->save();
+        }
+
+        return $export;
+    }
+
+    private function csvDownload(Account $account, Collection $rows): StreamedResponse
+    {
+        $filename = 'statement_'.$account->account_number.'_'.now()->format('Ymd_His').'.csv';
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');

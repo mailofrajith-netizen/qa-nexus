@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA Nexus Test Cases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fb;--surface:#ffffff;--surface-2:#eef2f9;--text:#0f1b33;--muted:#5b6782;--border:#d9e0ec;
+  --brand:#14306b;--brand-2:#1f4aa8;--accent:#0e8f7e;
+  --p1:#b3261e;--p1-bg:#fde8e6;--p2:#8a5a00;--p2-bg:#fff2d6;
+  --ph1:#0b5cad;--ph1-bg:#e3effd;--ph2:#6b3fb5;--ph2-bg:#efe8fb;
+  --you:#0e7a5f;--you-bg:#e0f5ee;--cl:#55607a;--cl-bg:#eceff5;
+  --ok:#0e7a5f;--gap:#b3261e;
+  --shadow:0 1px 2px rgba(15,27,51,.06),0 4px 14px rgba(15,27,51,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1322;--surface:#131c2f;--surface-2:#1a2540;--text:#e6ebf5;--muted:#9aa6c0;--border:#2a3653;
+    --brand:#8fb1ff;--brand-2:#a9c3ff;--accent:#4fd1bd;
+    --p1:#ff8a80;--p1-bg:#3a1a1a;--p2:#f5c46b;--p2-bg:#35290f;
+    --ph1:#7fb8ff;--ph1-bg:#13294a;--ph2:#c2a5ff;--ph2-bg:#2a1f45;
+    --you:#5fd6b2;--you-bg:#123329;--cl:#a8b2c8;--cl-bg:#222c42;
+    --ok:#5fd6b2;--gap:#ff8a80;
+    --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1322;--surface:#131c2f;--surface-2:#1a2540;--text:#e6ebf5;--muted:#9aa6c0;--border:#2a3653;
+  --brand:#8fb1ff;--brand-2:#a9c3ff;--accent:#4fd1bd;
+  --p1:#ff8a80;--p1-bg:#3a1a1a;--p2:#f5c46b;--p2-bg:#35290f;
+  --ph1:#7fb8ff;--ph1-bg:#13294a;--ph2:#c2a5ff;--ph2-bg:#2a1f45;
+  --you:#5fd6b2;--you-bg:#123329;--cl:#a8b2c8;--cl-bg:#222c42;
+  --ok:#5fd6b2;--gap:#ff8a80;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Lato,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header.hero{background:linear-gradient(135deg,#0d1f4a,#14306b 55%,#0e5f73);color:#fff;padding:34px 0 26px}
+header.hero h1{margin:0 0 6px;font-size:28px;font-weight:900;letter-spacing:-.01em}
+header.hero p{margin:0;color:#c9d6f2;max-width:780px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:13px;color:#b9c8ea}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:20px}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:22px;font-weight:900;color:#fff}
+.stat span{font-size:12px;color:#c9d6f2}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--border)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px}
+nav.toc a{white-space:nowrap;color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px}
+nav.toc a:hover{background:var(--surface-2);color:var(--text)}
+nav.toc .sp{flex:1}
+nav.toc button{white-space:nowrap}
+section{margin:28px 0}
+h2{font-size:21px;margin:0 0 4px;font-weight:900}
+h3{font-size:16px;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 14px;max-width:860px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+table.t th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--surface-2)}
+.tw{overflow-x:auto}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em}
+code{background:var(--surface-2);padding:1px 5px;border-radius:5px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap;line-height:1.5}
+.t-p1{color:var(--p1);background:var(--p1-bg)}
+.t-p2{color:var(--p2);background:var(--p2-bg)}
+.t-ph1{color:var(--ph1);background:var(--ph1-bg)}
+.t-ph2{color:var(--ph2);background:var(--ph2-bg)}
+.t-you{color:var(--you);background:var(--you-bg)}
+.t-cl{color:var(--cl);background:var(--cl-bg)}
+.t-type{color:var(--muted);background:var(--surface-2)}
+.t-new{color:#fff;background:var(--accent)}
+.btn{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--brand-2)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0c1322}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0c1322}}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.topic{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface)}
+.topic .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.topic .hd b{font-size:15px}
+.topic ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:13.5px}
+.topic .cnt{margin-left:auto;font-size:12px;color:var(--muted)}
+.planner{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.mod{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface);cursor:pointer}
+.mod.sel{border-color:var(--you);box-shadow:inset 0 0 0 1px var(--you)}
+.mod input{margin-top:3px;accent-color:var(--you)}
+.mod b{display:block;font-size:14px}
+.mod small{color:var(--muted);font-size:12px}
+.mod .rec{font-size:10.5px;font-weight:900;color:var(--you);text-transform:uppercase;letter-spacing:.05em}
+.cov{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.covitem{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:10px;padding:7px 10px;font-size:13px;background:var(--surface)}
+.dot{width:9px;height:9px;border-radius:50%}
+.dot.ok{background:var(--ok)}.dot.gap{background:var(--gap)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.toolbar input,.toolbar select{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);min-width:0}
+.toolbar input[type=search]{flex:1 1 220px}
+.toolbar label.chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin-left:auto}
+.modhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin:22px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--border)}
+.modhead h3{margin:0;font-size:17px}
+.modhead .desc{color:var(--muted);font-size:13px;flex-basis:100%}
+details.tc{background:var(--surface);border:1px solid var(--border);border-radius:11px;margin:6px 0;box-shadow:var(--shadow)}
+details.tc[open]{border-color:var(--brand-2)}
+details.tc>summary{list-style:none;cursor:pointer;padding:10px 12px;display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center}
+details.tc>summary::-webkit-details-marker{display:none}
+.tid{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;font-weight:700;color:var(--brand-2)}
+.ttl{font-weight:700;font-size:14.5px;min-width:0}
+.tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+.body{padding:2px 14px 14px;border-top:1px dashed var(--border)}
+.body dl{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;margin:12px 0 0}
+.body dt{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding-top:2px}
+.body dd{margin:0}
+.body ol{margin:0;padding-left:20px}
+.learn{margin-top:12px;border-radius:10px;padding:10px 12px;background:var(--ph1-bg);border-left:4px solid var(--ph1)}
+.learn.p2only{background:var(--ph2-bg);border-left-color:var(--ph2)}
+.learn b{font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+@media (max-width:700px){
+  details.tc>summary{grid-template-columns:1fr;gap:4px}
+  .tags{justify-content:flex-start}
+  .body dl{grid-template-columns:1fr}
+  .body dt{padding-top:6px}
+  header.hero h1{font-size:23px}
+}
+.callout{border-left:4px solid var(--accent);background:var(--surface);padding:12px 14px;border-radius:10px;border:1px solid var(--border)}
+.newfeat td:first-child{font-weight:700}
+footer{color:var(--muted);font-size:13px;padding:30px 0 50px}
+.hidden{display:none!important}
+@media print{
+  nav.toc,.toolbar,.noprint{display:none!important}
+  body{background:#fff}
+  details.tc{break-inside:avoid;box-shadow:none}
+  header.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>QA Nexus Bank: High-Priority Test Cases</h1>
+    <p>Module-wise test cases for the hybrid (modular) Playwright + TypeScript framework. Every case is flagged with the automation topics it teaches: <b>Phase 1</b> (your five must-do topics) and <b>Phase 2</b> (topics to note for later learning).</p>
+    <div class="meta">
+      <span>Application: QA Nexus Bank v1 + Phase 1 automation-support features</span>
+      <span>Document version: 1.0</span>
+      <span>Date: 26 Nov 2026</span>
+      <span>Priorities: P1 Critical · P2 High</span>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#topics">Learning flags</a>
+    <a href="#newfeatures">New product support</a>
+    <a href="#planner">Manual vs Claude plan</a>
+    <a href="#cases">Test cases</a>
+    <a href="#framework">Framework notes</a>
+    <span class="sp"></span>
+    <button class="btn noprint" id="theme">Theme</button>
+    <button class="btn noprint" id="csv">Export CSV</button>
+    <button class="btn noprint" onclick="window.print()">Print</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="topics">
+  <h2>Learning flags</h2>
+  <p class="lead">A case is flagged with <span class="tag t-ph1">Phase 1</span> topics only when it teaches something beyond basic locate/fill/assert. Cases marked <span class="tag t-ph1">★</span> are the best case to learn that topic first. Cases tagged <span class="tag t-type">Pattern</span> repeat skills already practised, so they are ideal for Claude to automate in your pattern. <b>Phase 1</b> topics are mandatory for your manual automation. <b>Phase 2</b> flags show additional topics that come up naturally in this product; note them for your Phase 2 plan.</p>
+  <h3 style="margin-top:14px">Phase 1: must-do (your learned topics)</h3>
+  <div class="topics" id="ph1topics"></div>
+  <h3 style="margin-top:20px">Phase 2: additional scope flagged in this product</h3>
+  <div class="topics" id="ph2topics"></div>
+</section>
+
+<section id="newfeatures">
+  <h2>New product support built for Phase 1</h2>
+  <p class="lead">These gaps were found while mapping your Phase 1 topics to the app and are now built into the product (branch <code>feature/phase1-automation-support</code>). Cases that use them are tagged <span class="tag t-new">NEW</span>.</p>
+  <div class="card tw">
+    <table class="t newfeat">
+      <thead><tr><th>Phase 1 topic</th><th>Gap</th><th>What was added</th><th>Hooks / API</th></tr></thead>
+      <tbody>
+        <tr><td>Browser context &amp; sessions</td><td>No way for one context to end another's session; no visible "session expired" state</td><td>Profile → <i>Where you're logged in</i>: list browser sessions + API tokens, sign out one or all others. A tab whose session ended is redirected to <code>/login?expired=1</code> with a banner.</td><td><code>sessions-table</code>, <code>session-row-&lt;id&gt;</code>, <code>sessions-revoke-others</code>, <code>login-session-expired</code>, <code>GET/DELETE /sessions</code></td></tr>
+        <tr><td>Browser context (multi-tab)</td><td>No link opened a new tab or popup</td><td>Transaction receipt opens in a <b>new tab</b> from the transfer result and every transaction row.</td><td><code>open-receipt</code>, <code>txn-receipt-&lt;ref&gt;</code>, <code>/receipts/&lt;ref&gt;</code>, <code>receipt-*</code></td></tr>
+        <tr><td>Timeouts &amp; synchronization</td><td>No asynchronous process to poll (everything finished in one request)</td><td><i>Request statement (free)</i>: async export, <b>202</b> + <code>Retry-After</code>, stays <code>processing</code> about 8 s, then <code>ready</code> or <code>failed</code>. Download before ready → <b>409</b>.</td><td><code>request-statement</code>, <code>statement-export[data-status]</code>, <code>statement-export-progress[aria-valuenow]</code></td></tr>
+        <tr><td>Timeouts &amp; synchronization</td><td>Couldn't make the server slow on demand</td><td><code>X-Simulate-Delay: &lt;ms&gt;</code> header (max 15 s, needs the testing key) delays any API call.</td><td>Use with <code>route.continue({headers})</code> or <code>extraHTTPHeaders</code></td></tr>
+        <tr><td>API test-data creation</td><td>A ready customer needed ~6 chained calls; no cleanup</td><td><code>POST /testing/customers</code> creates a verified, funded customer (with beneficiaries, premium plan and token) in one call. Delete one or purge all; full reset when allowed.</td><td><code>/api/v1/testing/*</code> + header <code>X-Testing-Key</code></td></tr>
+        <tr><td>Git / CI-CD</td><td>Couldn't tell which build was tested; parallel logins hit rate limits; no post-deploy trigger</td><td><code>/health</code> returns <code>release</code> + <code>environment</code>. The testing key lifts login/register throttles. <code>deploy.yml</code> can fire <code>repository_dispatch</code> to your automation repo.</td><td><code>qanexus-deployed</code> event; repo variable <code>AUTOMATION_REPO</code>, secret <code>AUTOMATION_DISPATCH_TOKEN</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="planner">
+  <h2>Manual vs Claude plan</h2>
+  <p class="lead">Pick the modules you will automate yourself. The coverage bar shows whether your picks cover every Phase 1 topic. Every other module is marked for Claude, to be written in the same pattern and structure as your scripts. The recommended picks are preselected: three product modules plus the two framework-foundation tracks (test-data API and CI), which every other suite will reuse.</p>
+  <div class="planner" id="planner-grid"></div>
+  <div class="cov" id="coverage"></div>
+  <div class="callout" id="gapnote"></div>
+</section>
+
+<section id="cases">
+  <h2>Test cases</h2>
+  <p class="lead">Click a case to see preconditions, steps, expected result and its learning note. Filters are combined.</p>
+  <div class="toolbar noprint">
+    <input type="search" id="q" placeholder="Search ID, title, steps…" aria-label="Search test cases">
+    <select id="fmod" aria-label="Module"><option value="">All modules</option></select>
+    <select id="fpri" aria-label="Priority"><option value="">All priorities</option><option>P1</option><option>P2</option></select>
+    <select id="ftype" aria-label="Type"><option value="">All types</option></select>
+    <select id="ftopic" aria-label="Learning topic"><option value="">All learning topics</option></select>
+    <select id="fowner" aria-label="Owner"><option value="">You + Claude</option><option value="you">You (manual)</option><option value="claude">Claude</option></select>
+    <label class="chk"><input type="checkbox" id="fkey"> ★ key only</label>
+    <button class="btn" id="expand">Expand all</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div id="list"></div>
+</section>
+
+<section id="framework">
+  <h2>Framework &amp; data notes</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Suggested hybrid-framework layout</h3>
+      <p class="lead" style="margin:0 0 8px">One folder per module code, so Claude can copy your structure for the remaining modules.</p>
+<pre class="mono" style="margin:0;white-space:pre-wrap">qa-nexus-automation/
+├─ playwright.config.ts      projects: setup · chromium · mobile · api
+├─ .env.example              BASE_URL, TESTING_API_KEY
+├─ src/
+│  ├─ pages/                 POM per screen (LoginPage, TransferPage…)
+│  ├─ components/            Header, Modal, Toast, Table
+│  ├─ api/                   ApiClient + one client per module
+│  ├─ fixtures/              test.extend: customer, officerPage…
+│  ├─ data/                  JSON test data per module
+│  └─ utils/                 money parse, EMI oracle, waits
+├─ tests/
+│  ├─ setup/                 auth.setup.ts → .auth/&lt;role&gt;.json
+│  ├─ auth/  acc/  trf/      ← your manual modules
+│  └─ kyc/  ben/  lon/ …     ← Claude, same pattern
+└─ .github/workflows/        smoke.yml · regression.yml</pre>
+    </div>
+    <div class="card">
+      <h3>Test data rules</h3>
+      <ul style="margin:0;padding-left:18px">
+        <li><b>Read-only cases</b> may use the seeded users (<code>john</code>, <code>jane</code>, <code>ravi</code>, <code>officer</code>, <code>admin</code>; password <code>Password@123</code>).</li>
+        <li><b>Cases that change state</b> (transfers, KYC, accounts, payments) should create their own customer via <code>POST /api/v1/testing/customers</code> and delete it afterwards. They then run in parallel and repeat cleanly.</li>
+        <li>Seeded test cards are linked to <code>john</code>/<code>jane</code>. For isolated payment tests, create a card for your test customer with the admin API <code>POST /admin/test-cards</code>.</li>
+        <li>Local: testing API is on with key <code>local-testing-key</code>; reset with <code>php artisan migrate:fresh --seed</code> or <code>POST /testing/reset</code>.</li>
+        <li>Production: the testing API is <b>off</b> until a long random key is set in the server's <code>shared/.env</code>. Run state-changing suites against local or a dedicated environment.</li>
+        <li>Never use <code>page.waitForTimeout()</code> for synchronisation. Wait for a locator, a response, or a polled condition.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">QA Nexus Bank test-case catalogue · generated from the application source (routes, validation rules, error codes, seed data and <code>data-testid</code> hooks).</footer>
+
+<script>
+/* ---------------- Topic catalogue ---------------- */
+const PH1 = {
+  FW:   {name:'Playwright framework', items:['Locators (getByTestId/Role), web-first assertions','Page Object Model, custom fixtures, hooks','Config, projects, test data, tags']},
+  CTX:  {name:'Browser context & session management', items:['storageState reuse per role, API login sharing cookies','Multiple contexts / roles, multi-tab & popups','Cookies, localStorage, session expiry & revocation']},
+  API:  {name:'API testing, interception & API test data', items:['request fixture, status/body/schema checks','page.route mock/abort/modify, waitForResponse capture','Create and clean up test data through API']},
+  CI:   {name:'Git & CI/CD pipeline execution', items:['Branch → PR → status check flow','GitHub Actions run, secrets, artifacts, retries','Post-deploy trigger, smoke tags, sharding']},
+  SYNC: {name:'Timeouts, auto-wait & synchronization', items:['Auto-wait & auto-retrying assertions','Loaders, debounce, async polling (expect.poll / toPass)','Test / expect / action / request timeouts']},
+};
+const PH2 = {
+  DDT:  {name:'Data-driven testing', items:['Parameterised tests from JSON/CSV','Boundary-value tables']},
+  DB:   {name:'Database validation', items:['Verify ledger rows via a DB client (mysql2)','No-side-effect checks on failure']},
+  DL:   {name:'Downloads & file validation', items:['waitForEvent("download"), suggestedFilename','Parse and assert CSV content']},
+  SEC:  {name:'Security & authorization tests', items:['RBAC matrices, IDOR, mass assignment','XSS-safe rendering, secret exposure']},
+  SCH:  {name:'Contract / JSON-schema validation', items:['zod or ajv schemas for API responses']},
+  MOB:  {name:'Device emulation & responsive', items:['devices[], viewport projects','Mobile-only UI (tab bar, collapsible panels)']},
+  VIS:  {name:'Visual regression', items:['toHaveScreenshot baselines & masking']},
+  ACT:  {name:'Advanced interactions & scripts', items:['Range sliders, keyboard, pressSequentially','addInitScript stubs (window.print)']},
+  CONC: {name:'Concurrency / race conditions', items:['Parallel API calls with Promise.all']},
+  A11Y: {name:'Accessibility testing', items:['@axe-core/playwright scans']},
+  REP:  {name:'Reporting & debugging', items:['Trace viewer, HTML/Allure reports','Screenshots/video on failure']},
+};
+
+/* ---------------- Modules ---------------- */
+const MODULES = [
+  ['AUTH','Authentication & Sessions','Login, logout, registration, storageState, remember-me, multi-context sessions, session revocation.',1],
+  ['PRF','Profile','Personal details and password change.',0],
+  ['DSH','Dashboard','Customer and staff dashboards, widgets, error/loading states.',0],
+  ['KYC','KYC (Customer)','KYC submission, ID formats, age rules, status handling.',0],
+  ['ACC','Accounts, Statements & Receipts','Accounts list/detail, filters, pagination, instant & async statements, receipts in a new tab.',1],
+  ['BEN','Beneficiaries','Add/delete payees, validations, client-side search.',0],
+  ['TRF','Fund Transfer','3-step transfer wizard, limits, business errors, response capture.',1],
+  ['LON','Loans','EMI calculator, debounced sliders, applications.',0],
+  ['PLN','Premium Plans & Checkout','Plans, simulated card gateway, decline matrix, subscriptions.',0],
+  ['OKYC','Officer: KYC Review','Approve or reject customer KYC.',0],
+  ['OACC','Officer: Accounts','Approve, reject, freeze, unfreeze accounts.',0],
+  ['OLN','Officer: Loans','Approve (disburse) or reject loans.',0],
+  ['TEL','Officer: Teller','Cash deposit and withdrawal.',0],
+  ['AUSR','Admin: Users','Create users, activate/deactivate, filters.',0],
+  ['APAY','Admin: Payment Config','Gateways, test cards, plans.',0],
+  ['ARPT','Admin: Reports & Audit','Payments report and audit logs.',0],
+  ['SEC','Security & RBAC','Cross-cutting authorization and access checks.',0],
+  ['RSP','Responsive / Mobile','Tablet and phone layouts.',0],
+  ['TDA','Test Data API (framework foundation)','Automation support API used by every suite: data creation, cleanup, latency.',1],
+  ['CI','CI/CD Pipeline (framework foundation)','Running the suite in GitHub Actions: smoke, triggers, artifacts, parallelism.',1],
+  ['E2E','End-to-end Journeys','Cross-module, multi-actor business journeys.',0],
+];
+
+/* ---------------- Test cases ----------------
+ c(id, module, priority, type, role, title, preconditions, steps('|' separated), expected, phase1, phase2, note, key, isNew) */
+const CASES = [];
+function c(id,m,pri,type,role,title,pre,steps,exp,p1,p2,note,key,isNew){
+  const t1 = p1 ? p1.split(',') : [];
+  // Phase 1 learning scope = something beyond plain locate/fill/assert: a key case, a specific
+  // learning note, or a non-basic Phase 1 topic. Everything else is a pattern repeat (ideal for Claude).
+  const scope1 = !!key || !!note || t1.some(x => x !== 'FW');
+  CASES.push({id,m,pri,type,role,title,pre,steps:steps.split('|').map(s=>s.trim()),exp,p1:t1,p2:p2?p2.split(','):[],note,key:!!key,isNew:!!isNew,scope1});
+}
+
+/* AUTH */
+c('AUTH-001','AUTH','P1','UI','Customer','Login with valid credentials lands on the customer dashboard','Seed user john@qanexus.test','Open /login|Fill login-email and login-password|Click login-submit','URL is /dashboard; greeting shows "John"; customer-header is visible.','FW','', 'Your first Page Object (LoginPage with goto() and login()). getByTestId, toHaveURL, toBeVisible.',1);
+c('AUTH-002','AUTH','P1','UI','All roles','Role-based landing: each role sees the right navigation','Seed admin, officer, john','For each role: log in|Inspect navigation','Customer: customer-header + nav-transfer. Officer: nav-officer-kyc but no nav-admin-users. Admin: nav-admin-users and nav-admin-audit.','FW','DDT','Loop over a roles array inside test.describe to generate one test per role.');
+c('AUTH-003','AUTH','P1','UI','Guest','Invalid password shows a generic error and keeps the email','Seed john','Log in with john and password "Wrong@123"','login-error reads "Invalid email or password."; email field keeps the value; password is empty; URL stays /login.','FW','','toHaveValue / toBeEmpty on inputs.');
+c('AUTH-004','AUTH','P1','UI','Guest','Inactive user cannot log in','Seed blocked@qanexus.test (inactive)','Log in as blocked@qanexus.test','login-error reads "Your account has been deactivated. Contact support."; URL stays /login.','FW','','');
+c('AUTH-005','AUTH','P2','UI','Guest','Login form validation: empty fields and malformed email','—','Submit empty form|Submit "john@" with a password|Submit email only','A field validation message is shown for each case and no session is created.','FW','DDT','');
+c('AUTH-006','AUTH','P1','UI','Guest','Protected page redirects to login and returns to the intended page','Fresh browser context (no cookies)','Open /transfer|Log in as john','First redirected to /login; after login lands on /transfer (not /dashboard).','CTX','','A new context starts with no cookies. Assert the redirect chain with toHaveURL.');
+c('AUTH-007','AUTH','P1','UI','Customer','Logout from the profile dropdown ends the session','Logged in as john','Click profile-menu-toggle|Click logout-button|Open /dashboard directly','login-status reads "You have been logged out."; /dashboard redirects to /login.','CTX,FW','','Inspect context.cookies() before and after logout.');
+c('AUTH-008','AUTH','P1','Setup','All roles','Global setup logs in once per role and saves storageState','Seed admin, officer, john','Setup project logs in each role through the UI|Save .auth/<role>.json|Dependent tests declare test.use({ storageState })','Tests open /dashboard already authenticated; no login page is shown.','CTX,FW','','Setup project + "dependencies" in playwright.config.ts: the foundation every module reuses.',1);
+c('AUTH-009','AUTH','P1','Hybrid','Customer','Log in through page.request and reuse the cookies in the UI','Seed john','GET /login and read the _token hidden field|page.request.post("/login", {form: {email, password, _token}})|page.goto("/dashboard")','Dashboard opens without filling the login form, because page.request shares the context cookie jar.','CTX,API','','API-based login for UI tests. Faster than UI login, and shows that request and page share one context.',1);
+c('AUTH-010','AUTH','P1','UI','Customer','"Keep me signed in" survives loss of the session cookie','Seed john','Log in with login-remember checked|Read context.cookies(): remember_web_* exists|Delete only the *_session cookie (clearCookies with name filter)|Reload /dashboard|Repeat without remember-me','With remember-me the user stays logged in; without it they are redirected to /login.','CTX','','Cookie inspection and selective clearCookies / addCookies.',1);
+c('AUTH-011','AUTH','P1','UI','Multi','Two customers in two isolated contexts do not share state','Seed john, jane','browser.newContext() ×2|Log in john in A and jane in B|Open /accounts in both','A shows only john’s accounts (100000000001/2); B shows only jane’s (100000000003/4).','CTX','','Context isolation: separate cookies and storage in one browser.');
+c('AUTH-012','AUTH','P1','UI','Customer','Logout in one tab ends the session in other tabs of the same context','Logged in as john','Open /dashboard (tab 1) and /accounts (tab 2) via context.newPage()|Log out in tab 1|In tab 2 click chip-credit','Tab 2 is sent to /login?expired=1 and login-session-expired is visible.','CTX,SYNC','','Tabs in one context share cookies. Wait for the redirect with toHaveURL(/expired=1/).',0,1);
+c('AUTH-013','AUTH','P1','UI','Customer','Active sessions list shows this device and other sessions','Seed john','Log in john in the browser|Create a token: POST /api/v1/auth/login with device_name "pw-api"|Open /profile','sessions-table shows the browser row with session-current "This device" and a row "API token: pw-api".','CTX,API','','Mixes UI and API identities for the same user.',0,1);
+c('AUTH-014','AUTH','P1','UI','Multi','"Sign out all other sessions" kicks the second browser out','Test customer (TDA) logged in on context A and context B (B with remember-me)','A: /profile → sessions-revoke-others → modal-confirm|B: click any navigation item that calls the API|B: open /dashboard','B lands on /login?expired=1 with login-session-expired; remember-me does not log B back in. A stays logged in.','CTX,SYNC','','Key session-management case: two contexts, one revokes the other.',1,1);
+c('AUTH-015','AUTH','P2','UI','Customer','Revoke a single API token from the UI','Customer with an API token created via /auth/login','/profile → session-revoke-api_<id> → confirm|Call /api/v1/auth/me with that token','Row disappears; the token now gets 401 UNAUTHENTICATED.','CTX,API','','',0,1);
+c('AUTH-016','AUTH','P2','API','Customer','Session API negatives','Token for john','DELETE /sessions/<current api id>|DELETE /sessions/api_999999','422 CANNOT_REVOKE_CURRENT; 404 SESSION_NOT_FOUND.','API','','',0,1);
+c('AUTH-017','AUTH','P1','UI','Guest','Register a new customer with unique data','—','Open /register|Fill name, unique email (timestamp), phone 9876543210, password Test@1234 + confirmation|Check register-terms|Submit','Redirect to /login with "Registration successful. Please log in."; the new user can log in.','FW','','Generate unique test data (Date.now() or faker) so the test can run repeatedly.');
+c('AUTH-018','AUTH','P1','UI','Guest','Registration validation matrix','—','Submit with each invalid value: name "Al"; email "x@"; duplicate john@qanexus.test; phone 5123456789; phone 98765; password "password1"; confirmation mismatch; terms unchecked','The matching register-<field>-error shows the rule message (e.g. "Phone must be a valid 10-digit mobile number.", "You must accept the terms and conditions.").','FW','DDT','');
+c('AUTH-019','AUTH','P2','UI','Guest','Password show/hide toggle and strength meter','—','Type a weak, then a strong password with pressSequentially|Click register-password-toggle','password-strength-label[data-strength] changes; input type switches password ⇄ text.','FW','ACT','toHaveAttribute on type and data-strength.');
+c('AUTH-020','AUTH','P1','API','Customer','POST /auth/login returns a Bearer token that works for /auth/me','Seed john','POST /api/v1/auth/login|GET /api/v1/auth/me with Authorization: Bearer <token>','200 with token_type "Bearer" and user.role "customer"; /auth/me returns the user with daily_transfer_limit 50000.','API','SCH','Your first API test with the request fixture.',1);
+c('AUTH-021','AUTH','P1','API','Guest','API login negatives','Seed john, blocked','Wrong password|Inactive user|Missing email','401 INVALID_CREDENTIALS; 403 USER_INACTIVE; 422 with errors.email.','API','DDT','');
+c('AUTH-022','AUTH','P1','API','Customer','Logout revokes the API token','Token for john','POST /auth/logout|GET /auth/me with the same token','Logout 200; /auth/me 401 UNAUTHENTICATED.','API','','');
+c('AUTH-023','AUTH','P1','API','Guest','Register ignores role in payload (mass-assignment check)','—','POST /auth/register with valid data plus "role":"admin"','201 and user.role is "customer".','API','SEC','');
+
+/* PRF */
+c('PRF-001','PRF','P1','UI','Customer','Update name and phone; header name updates','Test customer (TDA)','Open /profile|Change profile-name and profile-phone|Click profile-save while capturing PUT /api/v1/profile','Response 200 with the new values; toast-success; user-name in the header updates.','API,FW','','Capture with waitForResponse and assert both request.postDataJSON() and response.json().');
+c('PRF-002','PRF','P2','UI','Customer','Profile validation errors','Test customer','Name "Al"|Phone "12345"','profile-name-error and profile-phone-error show the rule messages; nothing is saved.','FW','DDT','');
+c('PRF-003','PRF','P1','E2E','Customer','Change password; old password fails, new one works','Test customer created via TDA','Change password in /profile|Open a new context and log in with the old password|Log in with the new password','Old password: "Invalid email or password."; new password reaches /dashboard.','API,CTX','','Fixture creates the user through the API and deletes it in teardown, so seeded users are untouched.');
+c('PRF-004','PRF','P2','API','Customer','Change-password negatives','Test customer token','Wrong current|Mismatched confirmation|Same as current|Weak password','422 with errors on current_password / password for each case.','API','DDT','');
+c('PRF-005','PRF','P2','UI','Customer','Profile summary shows identity details','Seed john','Open /profile','profile-email is disabled; profile-customer-id shows QN-prefixed padded id; profile-kyc-badge shows "KYC verified".','FW','','');
+
+/* DSH */
+c('DSH-001','DSH','P1','Hybrid','Customer','Total balance widget equals the sum of active accounts from the API','Seed john','Open /dashboard|page.request.get("/api/v1/accounts")','stat-total-balance-value equals summary.total_balance (₹3,00,000.00 on fresh seed).','API,FW','','UI-vs-API consistency check in the same authenticated context.');
+c('DSH-002','DSH','P1','UI','Customer','Show/hide balance is remembered across reloads (localStorage)','Seed john','Click toggle-balance|Reload|Read localStorage "qn-hide-balance"','stat-total-balance-value[data-hidden] stays hidden after reload; localStorage value is "1".','CTX','','page.evaluate(localStorage); storageState also saves origins/localStorage.');
+c('DSH-003','DSH','P1','UI','Customer','Dashboard shows an error state when its API fails','Seed john','page.route("**/api/v1/dashboard", r => r.fulfill({status: 500, json: {message: "Boom"}}))|Open /dashboard','dashboard-error is visible; no unhandled crash.','API','','Your first network mock with route.fulfill.',1);
+c('DSH-004','DSH','P1','UI','Customer','Loading state is visible while the dashboard API is slow','Seed john','Delay /api/v1/dashboard by 3 s (route handler, or route.continue with X-Simulate-Delay)|Open /dashboard','dashboard-loading is visible first, then hidden once data renders.','API,SYNC','','toBeVisible then toBeHidden; auto-waiting across a slow response.',0,1);
+c('DSH-005','DSH','P2','UI','Customer','KYC banner only for unverified customers','TDA customer with kyc_status not_submitted; seed john','Open /dashboard as each user','kyc-banner + kyc-banner-link (/kyc) for the unverified user; absent for john.','CTX','','');
+c('DSH-006','DSH','P2','UI','Customer','Quick actions navigate to the correct pages','Seed john','Click each qa-* tile','qa-transfer → /transfer, qa-accounts → /accounts, qa-loans → /loans, qa-payees → /beneficiaries, qa-premium → /plans.','FW','DDT','');
+c('DSH-007','DSH','P1','Hybrid','Officer, Admin','Staff dashboard counts match the API; admin sees extra stats','storageState officer / admin','Open /dashboard|GET /api/v1/dashboard','stat-* values equal the API values; admin also shows total customers, deposits, loans disbursed; link-pending-kyc opens /officer/kyc.','API,CTX','','');
+c('DSH-008','DSH','P2','UI','Customer','Recent transactions show the latest 5, newest first','Customer with more than 5 transactions','Open /dashboard','Exactly 5 recent-txn-* rows, ordered by date descending.','FW','','');
+c('DSH-009','DSH','P2','UI','Customer','Network failure does not break the page','Seed john','page.route("**/api/v1/dashboard", r => r.abort())|Open /dashboard','toast-error "Network error. Please check your connection." or dashboard-error is shown.','API','','route.abort simulates offline or blocked calls.');
+
+/* KYC */
+c('KYC-001','KYC','P1','UI','Customer','Submit KYC with a valid PAN; status becomes pending','TDA customer with kyc_status not_submitted','Open /kyc|Choose kyc-id-type-PAN, enter ABCDE1234F, DOB 1995-01-01, address, city, 682001|Check kyc-consent|Submit','toast-success "KYC submitted for verification."; kyc-status shows pending; form is hidden.','FW,API','','Radio cards, date input, checkbox, and a fresh API-created user.');
+c('KYC-002','KYC','P1','UI','Customer','Submit button disabled until consent is checked','Unverified customer','Fill the form without consent|Check kyc-consent|Uncheck it','kyc-submit is disabled → enabled → disabled.','FW,SYNC','','Auto-retrying assertions toBeDisabled / toBeEnabled.');
+c('KYC-003','KYC','P1','UI','Customer','ID number format per ID type','Unverified customer','PAN "abc12" / "ABCDE1234F"|AADHAAR "12345" / "123412341234"|PASSPORT "12345678" / "A1234567"','Invalid values show kyc-id-number-error with the type-specific message; valid values are accepted.','FW','DDT','Drive from a JSON data file.');
+c('KYC-004','KYC','P1','UI','Customer','Age boundary: exactly 18 accepted, one day younger rejected','Unverified customer','DOB = today − 18 years|DOB = today − 18 years + 1 day','First is accepted; second shows "You must be at least 18 years old."','FW','DDT','Compute boundary dates at runtime.');
+c('KYC-005','KYC','P2','UI','Customer','Address, city and postal-code validation','Unverified customer','Address < 10 chars|City 1 char|Postal 68200','Field errors including "Postal code must be 6 digits."','FW','DDT','');
+c('KYC-006','KYC','P1','Hybrid','Customer','Pending customer cannot resubmit','Seed ravi (pending) or TDA kyc_status pending','Open /kyc|POST /api/v1/kyc','UI shows pending status, no form; API 422 KYC_ALREADY_SUBMITTED.','API','','');
+c('KYC-007','KYC','P1','Hybrid','Customer','Rejected KYC shows remarks and allows resubmission','TDA customer with kyc_status rejected','Open /kyc|Resubmit valid details','kyc-detail-remarks shows the officer remark; resubmission returns status pending.','API','','One API call creates the rejected state instead of driving the officer UI.',0,1);
+c('KYC-008','KYC','P1','API','Customer','Unverified customer blocked from accounts, transfers and loans','TDA customer with kyc_status not_submitted','POST /accounts|POST /transfers|POST /loans (valid bodies)','Each returns 422 KYC_NOT_VERIFIED.','API','DDT','');
+c('KYC-009','KYC','P2','API','Customer','ID number is normalised to upper case','Unverified customer','POST /kyc with id_number "abcde1234f"','submission.id_number is "ABCDE1234F".','API','','');
+
+/* ACC */
+c('ACC-001','ACC','P1','UI','Customer','Accounts list shows every account and the correct total','Seed john','Open /accounts','account-row-100000000001, -100000000002 and a pending row are present; accounts-total-balance equals the sum of active balances.','FW','','Dynamic row locators, locator.all(), and parsing ₹ amounts in a helper.');
+c('ACC-002','ACC','P1','UI','Customer','Request a new account; a pending row appears','TDA customer with 1 savings account','Select open-account-type-current|Click open-account-submit','toast "Account request submitted for approval."; new account-row-pending-<id> with status pending.','FW,API','','');
+c('ACC-003','ACC','P1','Hybrid','Customer','Maximum 3 accounts per customer','Seed john (2 active + 1 pending)','Request another account','open-account-error with data-error-code ACCOUNT_LIMIT_REACHED.','API,FW','','Assert the data-error-code attribute, not just text.');
+c('ACC-004','ACC','P2','API','Customer','Duplicate pending request for the same type','TDA customer with a pending savings account','POST /accounts {type:"savings"}','422 ACCOUNT_REQUEST_PENDING.','API','','');
+c('ACC-005','ACC','P1','UI','Customer','Account detail shows summary and date-grouped transactions','Seed john','From /accounts click view-account-100000000001','URL /accounts/<id>; detail-account-number 100000000001; balance matches the API; txn-date-group headers precede rows.','FW','','');
+c('ACC-006','ACC','P1','UI','Customer','Filter chips send the right query and show only matching rows','Customer with credits and debits','Click chip-credit while waiting for the transactions request','Captured request URL contains type=credit; every visible row is a credit.','API,SYNC','','waitForRequest with a URL predicate, then auto-wait for the re-render.');
+c('ACC-007','ACC','P2','UI','Customer','Category, date range and search filters; reset','Customer with mixed transactions','Apply category deposit|Apply from > to|Search a reference|filter-reset','Matching rows only; invalid range shows txn-error; reset restores the full list.','FW','DDT','');
+c('ACC-008','ACC','P1','UI','Customer','Pagination: 10 rows per page, Next/Prev, info text','TDA customer + 15 transactions created via API (teller deposits)','Open account detail|Click txn-pagination-next|Click txn-pagination-prev','Page 1 has 10 rows; page 2 has 5; txn-pagination-info reads "Showing 11–15 of 16"; prev/next disabled at edges.','API,FW','','Seed volume data through the API in beforeAll.');
+c('ACC-009','ACC','P1','UI','Customer','Instant CSV download is blocked for non-premium users','Non-premium customer','Click download-statement','Response 403 PREMIUM_REQUIRED; premium modal shown; statement-premium-lock badge visible.','API,FW','','Assert the captured response status together with the UI.');
+c('ACC-010','ACC','P1','UI','Customer','Premium user downloads the instant CSV statement','TDA customer with premium_plan PREMIUM_MONTHLY','Click download-statement and wait for the download event','Filename matches statement_<account>_<timestamp>.csv; header row "Date,Reference,Type,…"; rows match the API.','API','DL','');
+c('ACC-011','ACC','P1','UI','Customer','Async statement export: processing → ready → download','TDA customer with transactions','Click request-statement|Wait for statement-export[data-status="ready"]|Click statement-export-download','Status processing then ready within about 8 s; message "Ready: N transaction(s)."; the download link works.','SYNC,API','','Key sync case: expect(locator).toHaveAttribute("data-status","ready",{timeout:15000}). Never waitForTimeout.',1,1);
+c('ACC-012','ACC','P1','API','Customer','Async export via API: 202, poll, 409 before ready, CSV after','TDA customer token','POST /accounts/{id}/statement-exports|Immediately GET …/download|Poll GET /statement-exports/{id}|GET …/download','202 with Retry-After: 2 and status processing; early download 409 EXPORT_NOT_READY; poll reaches ready; download 200 text/csv.','API,SYNC','','expect.poll(() => getStatus(), {intervals:[1000,2000], timeout:20000}).toBe("ready").',1,1);
+c('ACC-013','ACC','P1','UI','Customer','Export with no matching transactions ends in failed','TDA customer','Enter filter-search "NO-SUCH-REF"|Click request-statement','Status ends as failed; message "No transactions match the selected filters."; no download link.','SYNC','','Wait for a terminal state that may be success or failure.',0,1);
+c('ACC-014','ACC','P2','API','Customer','At most 3 exports in progress','TDA customer token','POST four exports quickly','Fourth returns 429 EXPORT_LIMIT_REACHED.','API','CONC','',0,1);
+c('ACC-015','ACC','P1','UI','Customer','Progress bar increases while processing','TDA customer','Request a statement|Sample statement-export-progress[aria-valuenow] repeatedly','Value increases over time and ends at 100.','SYNC','','expect(async () => {…}).toPass() for custom retry logic.',0,1);
+c('ACC-016','ACC','P1','UI','Customer','Receipt opens in a new tab with matching details','Seed john','On account detail, click txn-receipt-<reference> while waiting for the popup|Assert inside the new page|Close the new page','The new tab URL is /receipts/<reference>; receipt-reference and receipt-amount match the row; the original tab is unchanged.','CTX','','Key multi-tab case: Promise.all([page.waitForEvent("popup"), link.click()]).',1,1);
+c('ACC-017','ACC','P1','Hybrid','Multi','Another customer’s receipt is not visible','Seed john, jane','As jane open /receipts/DEPSEED100000000001|GET /api/v1/transactions/DEPSEED100000000001 as jane','receipt-error "Transaction not found."; API 404 TRANSACTION_NOT_FOUND.','API,CTX','SEC','',0,1);
+c('ACC-018','ACC','P1','UI','Customer','Another customer’s account id in the URL shows not-found (IDOR)','Seed jane, john’s account id','As jane open /accounts/<john account id>','account-not-found "Account not found."; API 404 ACCOUNT_NOT_FOUND.','API','SEC','');
+c('ACC-019','ACC','P2','UI','Customer','Customer with no accounts sees an empty state','TDA customer with accounts []','Open /accounts','accounts-empty is visible; total is ₹0.00.','FW','','');
+c('ACC-020','ACC','P1','UI','Customer','Timeouts: slow transactions API with default vs raised timeouts','TDA customer; testing key','route.continue the transactions call with headers X-Testing-Key + X-Simulate-Delay: 8000|Assert txn-row with default expect timeout (5 s): fails|Repeat with {timeout: 12000}, or test.slow()','The first assertion times out (expected failure, wrap with test.fail or expect.soft); the second passes once the delayed response arrives.','SYNC,API','','Key timeout case: covers expect, action, navigation and test timeouts and how to raise each one.',1,1);
+
+/* BEN */
+c('BEN-001','BEN','P1','UI','Customer','Add a beneficiary with a valid active account','TDA customer','Fill beneficiary-name, beneficiary-nickname, beneficiary-account-number 100000000003|Submit','toast "Beneficiary added successfully."; beneficiary-row-100000000003 appears; payee-count increases.','FW,API','','Delete the test customer in afterEach so the data is cleaned up.');
+c('BEN-002','BEN','P2','UI','Customer','Beneficiary field validation','TDA customer','Name "Al"|Account 11 digits|Nickname 51 chars','Field errors such as "Account number must be exactly 12 digits."','FW','DDT','');
+c('BEN-003','BEN','P1','UI','Customer','Beneficiary business rules','TDA customer with own account; frozen account of another TDA customer','Own account|Unknown 999999999999|Duplicate|Frozen account','beneficiary-error with data-error-code BENEFICIARY_OWN_ACCOUNT / BENEFICIARY_ACCOUNT_INVALID; duplicate shows "This beneficiary already exists."','FW,API','DDT','');
+c('BEN-004','BEN','P1','UI','Customer','Delete a beneficiary through the confirmation modal; Cancel keeps it','Customer with a beneficiary','Click delete-beneficiary-<acc> → modal-cancel|Click again → modal-confirm','After cancel the row remains; after confirm it is removed with toast "Beneficiary removed."','FW','','Modals are DOM elements here, not native dialogs, so no page.on("dialog") is needed.');
+c('BEN-005','BEN','P2','UI','Customer','Payee search filters locally without any network call','Customer with 2+ beneficiaries','Start counting /api/ requests (page.on("request"))|Type in payee-search','Rows filter instantly; request counter stays 0.','API','','Asserting that a request did not happen.');
+c('BEN-006','BEN','P2','UI','Customer','"Pay" deep-links into transfer with the destination prefilled','Customer with a beneficiary','Click pay-beneficiary-<acc>','URL /transfer?to=<acc>; transfer-to-account preselected.','FW','','');
+c('BEN-007','BEN','P1','API','Customer','Cannot delete another customer’s beneficiary','Seed john’s beneficiary id; jane token','DELETE /beneficiaries/<john’s id> as jane','404 BENEFICIARY_NOT_FOUND; john’s beneficiary still exists.','API','SEC','');
+c('BEN-008','BEN','P1','UI','Customer','HTML in a beneficiary name is shown as text, not executed','TDA customer','Add beneficiary named <img src=x onerror=alert(1)>|Listen for page "dialog" events','The name renders literally; no dialog fires.','FW','SEC','');
+
+/* TRF */
+c('TRF-001','TRF','P1','E2E','Customer','Own-account transfer through Details → Review → Done','TDA customer with 2 accounts (₹50,000 / ₹0)','Choose mode-own, source, destination, amount 1000, remarks|transfer-submit → review → transfer-confirm','transfer-result shows amount, reference, from/to; source −₹1,000 and destination +₹1,000 (checked via API).','FW,API','','Multi-step wizard POM (one method per step); balances fetched through the API.');
+c('TRF-002','TRF','P1','Hybrid','Multi','Transfer to a saved beneficiary credits the receiver','TDA customer with beneficiary 100000000003','Transfer ₹2,500 to the beneficiary|Check jane’s account using a second API context logged in as jane','Sender debited; jane’s 100000000003 balance +₹2,500.','API,CTX','','Two request contexts with different identities.');
+c('TRF-003','TRF','P1','UI','Customer','Review step mirrors input; Back keeps the values','TDA customer','Fill details → transfer-submit|Check review-*|Click transfer-back','review-from/to/amount/remarks match the input; after Back the form still holds the values.','FW','','');
+c('TRF-004','TRF','P2','UI','Customer','Quick-amount chips fill the amount','TDA customer','Click quick-amount-5000','transfer-amount equals 5000.','FW','','');
+c('TRF-005','TRF','P1','UI','Customer','Amount boundary values','TDA customer','Try 0.99, 1, 100000, 100000.01, 10.123','0.99 and 100000.01 rejected ("Maximum amount per transaction is 100,000."); 10.123 rejected ("at most 2 decimal places"); 1 and 100000 reach the review step.','FW','DDT','');
+c('TRF-006','TRF','P1','API','Customer','Transfer to a non-beneficiary account is blocked','TDA customer without beneficiaries','POST /transfers to 100000000003','422 BENEFICIARY_REQUIRED; balances unchanged.','API','','');
+c('TRF-007','TRF','P2','API','Customer','Same account and unknown destination','TDA customer','Destination = source|Destination 999999999999','422 SAME_ACCOUNT; 404 DESTINATION_NOT_FOUND.','API','DDT','');
+c('TRF-008','TRF','P1','Hybrid','Customer','Insufficient funds leaves no ledger change','TDA customer with ₹100 + beneficiary','Transfer ₹500 in the UI','transfer-review-error INSUFFICIENT_FUNDS; balance and transaction count unchanged (API, optionally DB).','API','DB','');
+c('TRF-009','TRF','P1','Hybrid','Customer','Daily limit ₹50,000 on the Standard plan','TDA customer with ₹60,000 + beneficiary 100000000003','Transfer ₹50,000 (API)|Transfer ₹1 (UI)','First succeeds; second shows DAILY_LIMIT_EXCEEDED "… Remaining today: 0.00."; limit-remaining shows ₹0.00.','API','','Key test-data case: one API call creates an isolated, limit-fresh customer, so the test is parallel-safe.',1,1);
+c('TRF-010','TRF','P2','Hybrid','Customer','Limits panel matches /transfers/limits','TDA customer after one transfer','Open /transfer|GET /transfers/limits','limit-daily/used/remaining/per-txn equal the API values.','API','','');
+c('TRF-011','TRF','P1','Hybrid','Customer','Frozen source or destination is rejected','TDA customer with a frozen account (accounts[].status frozen)','Transfer from the frozen account|Transfer to a frozen beneficiary','422 ACCOUNT_INACTIVE; 422 DESTINATION_INACTIVE.','API','','',0,1);
+c('TRF-012','TRF','P2','UI','Customer','Deep link pre-fills source and destination','TDA customer','Open /transfer?from=<id>&to=<number>','transfer-from-account and transfer-to-account preselected.','FW','','');
+c('TRF-013','TRF','P1','UI','Customer','Double-clicking Confirm sends exactly one transfer','TDA customer','On review, dblclick transfer-confirm while counting POST /transfers','Exactly one POST; one debit in the ledger.','API,SYNC','','Count requests with page.on("request"); the button is disabled while busy.');
+c('TRF-014','TRF','P1','UI','Customer','Server error on confirm keeps the user on Review','TDA customer','Mock POST /transfers → 500|Click transfer-confirm','transfer-review-error visible; step-review still active; no result screen.','API','','Mock only the POST, not the GETs (match on request method).');
+c('TRF-015','TRF','P1','UI','Customer','Capture the transfer API response and compare it with the receipt','TDA customer','const [resp] = await Promise.all([page.waitForResponse(POST /transfers), confirm.click()])','HTTP 201; result-reference, result-amount, result-balance equal resp.json().transfer fields.','API','','Key response-capture case: read the real API response from the UI flow.',1);
+c('TRF-016','TRF','P1','UI','Customer','"Open receipt" from the transfer result opens a new tab','After a successful transfer','Click open-receipt while waiting for the popup','Popup URL /receipts/<reference>; receipt-reference equals result-reference.','CTX','','',0,1);
+c('TRF-017','TRF','P2','UI','Customer','Print receipt calls window.print','After a transfer','page.addInitScript stubs window.print to set a flag|Click print-receipt','The flag is true; no real print dialog opens.','FW','ACT','');
+c('TRF-018','TRF','P1','API','Customer','Ledger: debit and credit legs share the reference','TDA customer after a transfer','GET transactions of both accounts','One debit and one credit with the same reference; each balance_after is correct.','API','DB','');
+c('TRF-019','TRF','P2','API','Customer','Transfer validation errors','TDA customer token','Missing fields|11-digit account|Remarks 101 chars','422 errors on from_account_id, to_account_number, amount, remarks.','API','DDT','');
+c('TRF-020','TRF','P2','API','Customer','Parallel transfers cannot overdraw','TDA customer ₹1,000 + beneficiary','Promise.all of two ₹800 transfers','One 201 and one 422 INSUFFICIENT_FUNDS; final balance ₹200.','API','CONC','');
+
+/* LON */
+c('LON-001','LON','P1','API','Customer','EMI calculator matches the formula oracle','Any token','POST /loans/emi-calculator for each type × amount × tenure','emi equals P·r·(1+r)^n / ((1+r)^n − 1) with r = rate/12/100, rounded to 2 decimals.','API','DDT','Write the expected-value calculation as a TS helper (test oracle).');
+c('LON-002','LON','P1','UI','Customer','Sliders sync with inputs; debounce sends one EMI call','Seed john','Change loan-amount-slider rapidly 5 times while counting emi-calculator requests|Wait for the response','Inputs mirror the slider; exactly one request after the 400 ms debounce; emi-value updates.','SYNC,API','ACT','Key debounce case: wait for the response, never a fixed sleep.',1);
+c('LON-003','LON','P2','UI','Customer','Loan type switch updates the rate','Seed john','Select personal / vehicle / education','loan-rate shows 12.5% / 9.75% / 8.25%.','FW','DDT','');
+c('LON-004','LON','P1','UI','Customer','Apply for a loan; a pending row appears','TDA customer','Fill type, amount, tenure, account, purpose|Click loan-apply','toast "Loan application submitted."; loan-row-<reference> with status pending.','FW,API','','');
+c('LON-005','LON','P1','UI','Customer','Amount, tenure and purpose boundaries','TDA customer','Amount 9999/10000/1000000/1000001|Tenure 5/6/60/61|Purpose 9 chars','Out-of-range values show loan-*-error; boundaries are accepted.','FW','DDT','');
+c('LON-006','LON','P1','API','Customer','At most 2 pending loan applications','TDA customer','POST /loans three times','Third returns 422 LOAN_PENDING_LIMIT.','API','','');
+c('LON-007','LON','P2','API','Customer','Disbursal account must be your own active account','TDA customer; jane’s account id','Use another customer’s account id|Use a frozen own account','422 ACCOUNT_INACTIVE in both cases.','API','SEC','');
+c('LON-008','LON','P2','UI','Customer','EMI widget handles a calculator API failure','Seed john','Mock emi-calculator → 500|Move a slider','Error feedback shown; the page stays usable.','API','','');
+
+/* PLN */
+c('PLN-001','PLN','P1','UI','Customer','Plans page lists only active plans sorted by price','Seed (BUSINESS_QUARTERLY inactive)','Open /plans','plan-card-PREMIUM_MONTHLY (₹199) then plan-card-PREMIUM_YEARLY (₹1,999); no BUSINESS_QUARTERLY.','FW','','');
+c('PLN-002','PLN','P1','E2E','Customer','Successful purchase: processing overlay, success, premium activated','Fresh seed (john not premium)','From /plans click buy-PREMIUM_MONTHLY|Select gateway-NEXUSPAY; card 4111 1111 1111 1111, 12/2030, CVV 123|Click pay-button','payment-processing visible during the ~1.5 s delay, then hidden; payment-result-status success; header-premium-badge visible; daily limit 2,00,000.','SYNC,API','','Key loader case: toBeVisible then toBeHidden around a deliberate server delay.',1);
+c('PLN-003','PLN','P1','UI','Customer','Fee and total recalculate when the gateway changes','Seed john','Open checkout for PREMIUM_MONTHLY|Switch NEXUSPAY ↔ DEMOPAY','NEXUSPAY: fee ₹3.98, total ₹202.98 (2%); DEMOPAY uses 1.5%; summary-* update.','FW','DDT','');
+c('PLN-004','PLN','P1','UI','Customer','Card decline matrix','Seed john / jane','Pay with each: 4000…0002, 4000…0069, 4000…0119, 4242… (john), unknown number, wrong CVV, wrong expiry, 4000…9995 (jane)','Each response is 402 with CARD_DECLINED, CARD_EXPIRED, CARD_BLOCKED, CARD_NOT_LINKED, CARD_NOT_FOUND, INVALID_CVV, INVALID_EXPIRY, INSUFFICIENT_FUNDS; payment-result shows the code; failed row in history.','API','DDT','Assert the captured 402 body and the UI together.');
+c('PLN-005','PLN','P1','UI','Customer','Pay button waits for gateways; empty gateway list','Seed john','Delay GET /payment-gateways 2 s and check pay-button|Mock it to {data: []}','pay-button disabled until gateways load; with an empty list no-gateways shows and pay stays disabled.','API,SYNC','','route.fulfill with a custom JSON body.');
+c('PLN-006','PLN','P2','UI','Customer','Live card preview','Seed john','Type card number, holder, expiry','card-preview-number grouped in 4s; card-preview-brand VISA for 4…, MASTERCARD for 5…; name and expiry mirrored.','FW','VIS,ACT','Baseline the preview with toHaveScreenshot.');
+c('PLN-007','PLN','P2','UI','Customer','Checkout field validation','Seed john','Card 15 digits|CVV 2 digits|Holder "Al"','card-number-error "Card number must be 16 digits.", card-cvv-error "CVV must be 3 or 4 digits.", card-holder-error.','FW','DDT','');
+c('PLN-008','PLN','P2','UI','Customer','"Try another card" after a failure','Seed john','Fail with 4000…0002|Click retry-payment','Form is shown again and can be paid successfully.','FW','','');
+c('PLN-009','PLN','P1','API','Customer','An active subscription blocks repurchase','TDA customer with premium_plan PREMIUM_MONTHLY','POST /payments for any plan','422 SUBSCRIPTION_ACTIVE; no payment record created.','API','','',0,1);
+c('PLN-010','PLN','P2','UI','Customer','Checkout of an inactive plan','Seed BUSINESS_QUARTERLY id','Open /checkout/<id>','plan-not-found shown; API 422 PLAN_NOT_AVAILABLE.','FW','','');
+c('PLN-011','PLN','P2','API','Customer','Disabled gateway','Seed john','POST /payments with gateway_code LEGACYPAY','422 GATEWAY_UNAVAILABLE.','API','','');
+c('PLN-012','PLN','P2','UI','Customer','Payment history with status filter','john after one success and one failure','Filter payments-status-filter success / failed','Only matching payment-row-* rows; failed rows show payment-row-failure.','FW','','');
+c('PLN-013','PLN','P1','API','Customer','Linked account debited by price + fee','After a successful purchase','GET the account and its transactions','Balance reduced by total_amount; a payment-category debit with the PMT reference.','API','DB','');
+c('PLN-014','PLN','P1','UI','Customer','Checkout under a slow gateway with explicit timeouts','Seed john; testing key','Add X-Simulate-Delay: 6000 to POST /payments via route.continue|Pay','The result appears only after 6+ s; the test passes with expect(…, {timeout: 15000}) and fails with the default.','SYNC,API','','',0,1);
+
+/* OKYC */
+c('OKYC-001','OKYC','P1','UI','Officer','Pending KYC queue with filter and search','Seed ravi pending','Open /officer/kyc|Filter pending|Search "ravi"','kyc-row-ravi@qanexus.test visible with approve/reject buttons.','FW','','');
+c('OKYC-002','OKYC','P1','E2E','Multi','Officer approves KYC; the customer sees it in another context','TDA customer with kyc_status pending','Context A (officer): kyc-approve-<email> → modal-confirm|Context B (customer): reload /kyc','A: toast "KYC verified."; B: status verified; open-account form available.','CTX','','Key multi-role case: two contexts, two storageStates, one test.',1);
+c('OKYC-003','OKYC','P1','UI','Officer','Reject requires remarks of at least 5 characters','Pending KYC','Click kyc-reject-<email>|Confirm with empty, then 3-char, then valid remarks','modal-input-error "Please enter at least 5 characters." until valid; then rejected.','FW','','');
+c('OKYC-004','OKYC','P2','API','Officer','A reviewed KYC cannot be reviewed again','Verified submission id','POST /officer/kyc/{id}/approve','422 KYC_ALREADY_REVIEWED.','API','','');
+
+/* OACC */
+c('OACC-001','OACC','P1','UI','Officer','Approving a pending account generates a 12-digit number','TDA customer with a pending account','Click account-approve-<id> → confirm','Status active; account number matches /^\\d{12}$/.','FW,API','','toHaveText with a regular expression.');
+c('OACC-002','OACC','P2','UI','Officer','Reject a pending account with remarks','Pending account','account-reject-<id> with remarks','Status rejected.','FW','','');
+c('OACC-003','OACC','P1','UI','Officer','Freeze and unfreeze an active account','TDA customer account','Freeze with remarks|Unfreeze','Status frozen then active; toasts "Account frozen." / "Account unfrozen."','FW','','');
+c('OACC-004','OACC','P2','API','Officer','Invalid status transitions','Accounts in various states','Freeze a pending account|Unfreeze an active one|Approve an active one','422 INVALID_ACCOUNT_STATUS for each.','API','DDT','');
+c('OACC-005','OACC','P2','UI','Officer','Account search, status filter and pagination','Seed data','Search 100000000001|Filter frozen|Next page','Only matching officer-account-row-* rows.','FW','','');
+c('OACC-006','OACC','P1','E2E','Multi','A freeze is reflected in the customer’s view','TDA customer logged in on context B','A (officer) freezes the account|B reloads /accounts and tries a transfer','B shows status frozen, total balance excludes it, and the transfer fails with ACCOUNT_INACTIVE.','CTX','','');
+
+/* OLN */
+c('OLN-001','OLN','P1','Hybrid','Officer','Approving a loan disburses the amount','TDA customer with a pending loan (created via API)','Click loan-approve-<reference> → confirm','Status approved; the customer account is credited; loan_disbursal ledger row (API).','API','','');
+c('OLN-002','OLN','P2','UI','Officer','Rejecting a loan requires remarks','Pending loan','loan-reject-<ref> with remarks','Status rejected.','FW','','');
+c('OLN-003','OLN','P2','API','Officer','A reviewed loan cannot be reviewed again','Approved loan','POST approve again','422 LOAN_ALREADY_REVIEWED.','API','','');
+c('OLN-004','OLN','P2','API','Officer','Approval fails when the disbursal account is frozen','Pending loan whose account is then frozen','POST approve','422 ACCOUNT_INACTIVE; loan stays pending.','API','','');
+
+/* TEL */
+c('TEL-001','TEL','P1','UI','Officer','Look up an account at the teller counter','Seed 100000000001','Enter teller-lookup-number|Click teller-lookup-submit','teller-holder John Customer, teller-balance, teller-status active.','FW','','');
+c('TEL-002','TEL','P2','UI','Officer','Unknown account lookup','—','Look up 999999999999','teller-lookup-error "Account not found."','FW','','');
+c('TEL-003','TEL','P1','Hybrid','Multi','Cash deposit updates the balance and the customer sees it','TDA customer','Deposit ₹5,000|Customer context opens account detail','teller-success with a DEP… reference and new balance; the customer sees a +₹5,000 deposit row.','API,CTX','','');
+c('TEL-004','TEL','P1','UI','Officer','Withdrawal and insufficient funds','TDA customer with ₹1,000','Withdraw ₹500|Withdraw ₹5,000','First succeeds; second shows teller-error INSUFFICIENT_FUNDS.','FW','','');
+c('TEL-005','TEL','P1','UI','Officer','Teller amount boundaries','TDA customer','Amounts 99, 100, 200000, 200001','99 → "Minimum teller amount is 100."; 200001 → "Maximum teller amount is 2,00,000."; 100 and 200000 accepted.','FW','DDT','');
+c('TEL-006','TEL','P2','API','Officer','Deposit to a frozen account','TDA frozen account','POST /officer/teller/deposit','422 ACCOUNT_INACTIVE.','API','','');
+c('TEL-007','TEL','P2','API','Officer','Parallel withdrawals cannot overdraw','TDA customer ₹1,000','Promise.all of two ₹800 withdrawals','One 201, one 422 INSUFFICIENT_FUNDS.','API','CONC','');
+
+/* AUSR */
+c('AUSR-001','AUSR','P1','UI','Admin','Create an officer user who can then log in','storageState admin','create-user-toggle → fill → create-user-role officer → submit|Log in as the new user in a new context','user-row-<email> appears; the new officer sees officer navigation.','FW,CTX','','');
+c('AUSR-002','AUSR','P2','UI','Admin','Create-user validation','Admin','Duplicate email|Weak password|Invalid phone','create-user-*-error messages.','FW','DDT','');
+c('AUSR-003','AUSR','P1','E2E','Multi','Deactivating a customer forces their active session out','TDA customer logged in on context B (+ API token)','A (admin): toggle-status-<email> → inactive|B: click any page action|Call /auth/me with the token','B is redirected to /login with "Your account has been deactivated…"; the token gets 401.','CTX,API','','Key cross-actor session case.',1);
+c('AUSR-004','AUSR','P2','UI','Admin','Reactivating a user allows login again','Inactive TDA customer (status inactive)','Toggle to active|Log in as the user','Login succeeds.','FW','','');
+c('AUSR-005','AUSR','P1','API','Admin','Admin cannot change their own role or status','Admin token','PATCH /admin/users/<own id> {status:"inactive"}','422 SELF_MODIFICATION_NOT_ALLOWED.','API','SEC','');
+c('AUSR-006','AUSR','P2','UI','Admin','User filters, search and pagination','Seed data','Filter role/status, search "john", paginate','Only matching user-row-* rows.','FW','','');
+
+/* APAY */
+c('APAY-001','APAY','P2','UI','Admin','Create a gateway; code format and duplicate checks','Admin','Code "abc"|Duplicate NEXUSPAY|Valid TESTPAY_1','gateway-code-error messages; the valid gateway appears.','FW','DDT','');
+c('APAY-002','APAY','P1','E2E','Multi','Disabling a gateway removes it from checkout','Admin (A) + customer (B)','A: toggle-gateway-DEMOPAY off|B: open checkout','gateway-option-DEMOPAY absent for B; re-enable in teardown.','CTX','','');
+c('APAY-003','APAY','P2','E2E','Multi','Changing a gateway fee updates checkout','Admin + customer','Set NEXUSPAY fee 5%|Customer opens checkout','summary-fee = 5% of the price; restore in teardown.','CTX','','');
+c('APAY-004','APAY','P1','API','Customer','Customer gateway API never exposes keys or secrets','Customer token','GET /payment-gateways','No api_key / api_secret properties in any item.','API','SEC,SCH','');
+c('APAY-005','APAY','P1','UI','Admin','Create a test card linked to an account','Admin; TDA customer account','Fill the card form with a unique number|Duplicate number|Unknown account','Card row appears; errors "This card number already exists for the selected gateway." and ACCOUNT_NOT_FOUND.','FW,API','','Also a reusable way to give a TDA customer a working card.');
+c('APAY-006','APAY','P2','E2E','Multi','Card behavior always_decline makes payments decline','Admin + TDA customer with a card','Set card-behavior always_decline|Customer pays','402 CARD_DECLINED.','CTX,API','','');
+c('APAY-007','APAY','P2','UI','Admin','Delete a test card through the modal','Admin; disposable card','delete-card-<number> → confirm','Row removed; toast "Test card deleted."','FW','','');
+c('APAY-008','APAY','P1','E2E','Multi','Deactivating a plan hides it from customers','Admin + customer','Deactivate PREMIUM_YEARLY|Customer opens /plans','plan-card-PREMIUM_YEARLY absent; restore in teardown.','CTX','','');
+c('APAY-009','APAY','P2','UI','Admin','Plan validation','Admin','Price 0|Duration 0|Limit 999|Code lowercase','plan-*-input-error messages.','FW','DDT','');
+
+/* ARPT */
+c('ARPT-001','ARPT','P1','Hybrid','Admin','Payments report summary matches the API','Admin','Open /admin/payments|GET /admin/payments','summary-successful/failed/revenue/fees equal the API summary.','API','','');
+c('ARPT-002','ARPT','P2','UI','Admin','Payments filter and search','Admin','Filter failed|Search by reference / email','Only matching admin-payment-row-* rows.','FW','','');
+c('ARPT-003','ARPT','P1','Hybrid','Admin','Audit log records an API transfer','Transfer done via API by a TDA customer','Open /admin/audit-logs|Filter action "transfer"','Newest audit-row shows transfer.completed with the reference and amount.','API','','Arrange by API, assert in the UI.');
+c('ARPT-004','ARPT','P2','UI','Admin','Failed login is audited','A failed login just performed','Filter action "auth.login_failed"','Row with the attempted email.','FW','','');
+
+/* SEC */
+c('SEC-001','SEC','P1','UI','All roles','RBAC page matrix','storageState per role','For each role × protected URL (/admin/users, /officer/kyc, /transfer…), open the page','Allowed pages render; forbidden ones return the 403 page.','CTX','DDT,SEC','storageState switching inside a data-driven loop.');
+c('SEC-002','SEC','P1','API','All roles','RBAC API matrix','Tokens per role','Customer → /officer/*, /admin/*; officer → /admin/*','403 FORBIDDEN "You do not have permission to perform this action."','API','DDT,SEC','');
+c('SEC-003','SEC','P1','API','Guest','No token or a bad token returns 401','—','Call protected endpoints without / with an invalid token','401 UNAUTHENTICATED JSON.','API','','');
+c('SEC-004','SEC','P1','API','Customer','IDOR sweep across customer resources','jane token; john’s ids/references','GET john’s account, transactions, statement, payment, receipt, statement export','All return 404 (never 200 or 403).','API','SEC','');
+c('SEC-005','SEC','P2','API','Guest','Unknown endpoint returns a JSON 404','—','GET /api/v1/does-not-exist','404 NOT_FOUND "Endpoint not found."','API','','');
+c('SEC-006','SEC','P2','UI','Guest, Customer','Accessibility scan of key pages','—','Run axe on /login, /dashboard, /transfer','No critical violations (document any baseline issues).','FW','A11Y','');
+
+/* RSP */
+c('RSP-001','RSP','P1','UI','Customer','Bottom tab bar replaces top navigation at ≤960px','Mobile project (e.g. iPhone 13)','Open /dashboard|Use mnav-* to navigate','mobile-tabbar visible, top nav hidden; mnav links work.','FW','MOB','');
+c('RSP-002','RSP','P2','UI','Customer','Filter panel collapses on phones','Viewport ≤760px','Open account detail|Click filters-toggle','filters-panel hidden by default, opens on toggle.','FW','MOB','');
+c('RSP-003','RSP','P2','UI','Customer','Tables become labelled cards on phones','Viewport ≤760px','Open /loans','Rows keep their data-testid; cells carry data-label.','FW','MOB','');
+c('RSP-004','RSP','P2','UI','Customer','Visual baseline of the dashboard (desktop + mobile)','Fixed data, balances masked','toHaveScreenshot per project','Matches the baseline within threshold.','FW','VIS,MOB','');
+
+/* TDA */
+c('TDA-001','TDA','P1','API','Automation','Create a verified, funded customer in one call','TESTING_API_ENABLED, key','POST /testing/customers {accounts:[{type:"savings",balance:100000}]} with X-Testing-Key','201 with user (kyc verified), password, Bearer token, account with a 12-digit number and ₹1,00,000; the token works on /accounts.','API','','Key API data-creation case: wrap it in an ApiClient and a fixture.',1,1);
+c('TDA-002','TDA','P1','API','Automation','Create customer variants','Testing key','Variants: kyc pending / rejected / not_submitted; frozen and pending accounts; premium_plan; beneficiaries','Each variant returns the requested state (kyc_status, account statuses, subscription.plan.code, beneficiaries).','API','DDT','',0,1);
+c('TDA-003','TDA','P1','API','Automation','Clean up test data: delete one, purge all','Customers created by TDA','DELETE /testing/customers/{id}|DELETE /testing/customers in globalTeardown','200; the users and their data are gone; seeded users untouched.','API,FW','','afterEach / globalTeardown hooks.',0,1);
+c('TDA-004','TDA','P1','API','Automation','Testing API is hidden without the right key','—','Call /testing/status without a key, with a wrong key','404 NOT_FOUND (as if the endpoint did not exist).','API','SEC','',0,1);
+c('TDA-005','TDA','P1','API','Automation','Seeded users are protected','Testing key','DELETE /testing/customers/<john id>|Create with email x@gmail.com','404 TEST_USER_NOT_FOUND; 422 email must end @autotest.qanexus.test.','API','','',0,1);
+c('TDA-006','TDA','P2','API','Automation','Full reset only where allowed','Testing key','POST /testing/reset with TESTING_API_ALLOW_RESET false, then true (local)','403 RESET_DISABLED; when allowed 200 and the seed state is restored.','API,CI','','',0,1);
+c('TDA-007','TDA','P1','API','Automation','X-Simulate-Delay and request timeouts','Testing key','GET /health with X-Simulate-Delay: 3000 and measure the time|Same call with request option {timeout: 1000}','First takes ≥3 s with header X-Simulated-Delay: 3000; second throws a timeout error.','SYNC,API','','Key request-timeout case.',1,1);
+c('TDA-008','TDA','P1','Fixture','Automation','Custom fixture: API-created customer, logged in and ready for the UI','Testing key','test.extend: create customer via API → log in via page.request (AUTH-009) → use(page) → delete customer','Every test using the fixture starts on an authenticated page with its own isolated data.','FW,CTX,API','','Key framework case: combines all three into the pattern Claude will copy.',1,1);
+
+/* CI */
+c('CI-001','CI','P1','Pipeline','Automation','Smoke suite (@smoke) runs on every push and PR','Automation repo on GitHub','Tag critical tests @smoke|Workflow: checkout → npm ci → npx playwright install --with-deps → npx playwright test --grep @smoke','Workflow passes; HTML report uploaded as an artifact.','CI','REP','Key CI case.',1);
+c('CI-002','CI','P1','Pipeline','Automation','Environment-driven configuration','—','Read BASE_URL and TESTING_API_KEY from env / GitHub secrets; no hard-coded URLs or keys','Same suite runs locally (.env) and in CI (secrets) without code changes.','CI,FW','','');
+c('CI-003','CI','P1','Pipeline','Automation','Pre-flight health gate records the tested release','—','In globalSetup, poll GET /api/v1/health until status ok|Attach the release value to the report','Tests start only after the app is healthy; the report shows which release was tested.','CI,SYNC','','expect.poll in globalSetup.',0,1);
+c('CI-004','CI','P1','Pipeline','Automation','Suite runs automatically after every app deploy','AUTOMATION_REPO variable + AUTOMATION_DISPATCH_TOKEN secret set in the app repo','Merge to main → deploy.yml dispatches qanexus-deployed|Automation workflow: on: repository_dispatch','Automation run starts with client_payload.release / sha / base_url and tests that URL.','CI','','',0,1);
+c('CI-005','CI','P1','Pipeline','Automation','Failure artifacts and retries on CI','—','retries: 2 on CI; trace: "on-first-retry"; screenshot/video on failure|Force one failure','Artifacts uploaded; trace opens in Trace Viewer; flaky tests reported as flaky.','CI,FW','REP','');
+c('CI-006','CI','P2','Pipeline','Automation','Parallel workers and shards without data clashes','Testing key in CI','workers: 4 and --shard=1/2, 2/2','No 429s (key lifts throttles) and no data collisions (each test owns its TDA customer).','CI,API','','',0,1);
+c('CI-007','CI','P2','Pipeline','Automation','Branch → PR → required status check','—','Work on feature/<topic>|Open a PR; make the smoke workflow a required check','The PR cannot merge while smoke tests fail.','CI','','');
+c('CI-008','CI','P2','Pipeline','Automation','Nightly full regression','Dedicated environment with reset allowed','Schedule cron|Reset seed data first (POST /testing/reset)|Run all projects','Nightly report with the full suite results.','CI','REP','',0,1);
+
+/* E2E */
+c('E2E-001','E2E','P1','E2E','Multi','Customer onboarding journey','—','Register → submit KYC → officer approves (context B) → customer requests savings → officer approves → teller deposits ₹10,000','Customer dashboard shows the new account with ₹10,000 and KYC verified.','CTX,FW,API','','Capstone multi-actor journey across POMs.',1);
+c('E2E-002','E2E','P1','E2E','Customer','Premium upgrade unlocks limits and downloads','Fresh seed or TDA customer + linked card','Buy Premium Monthly → transfer ₹60,000 → instant CSV download','Transfer succeeds (would fail on Standard); CSV download works.','SYNC,API','DL','');
+c('E2E-003','E2E','P1','E2E','Multi','Loan journey: apply → approve → disbursal visible','TDA customer','Customer applies → officer approves → customer checks the account','Disbursal credit row and dashboard active loans +1.','CTX','','');
+c('E2E-004','E2E','P2','E2E','Multi','Freeze impact across modules','TDA customer','Officer freezes → customer transfer, teller deposit and beneficiary add all fail → unfreeze restores','All three blocked with their codes, then allowed after unfreeze.','CTX','','');
+c('E2E-005','E2E','P2','E2E','Multi','Payment failure, then success, visible to admin','Seed john','Declined card → retry with a valid card → admin opens the payments report','Customer history shows failed + success; admin summary counts increase.','CTX','','');
+
+/* ---------------- Rendering ---------------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const modName = Object.fromEntries(MODULES.map(m => [m[0], m[1]]));
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+let selected;
+try { selected = new Set(JSON.parse(store.get('qn-tc-modules') || 'null') || MODULES.filter(m=>m[3]).map(m=>m[0])); }
+catch(e){ selected = new Set(MODULES.filter(m=>m[3]).map(m=>m[0])); }
+const owner = tc => selected.has(tc.m) ? 'you' : 'claude';
+
+function renderStats(){
+  const p1 = CASES.filter(x=>x.pri==='P1').length;
+  const ph1 = CASES.filter(x=>x.scope1).length;
+  const ph2 = CASES.filter(x=>x.p2.length).length;
+  const nw = CASES.filter(x=>x.isNew).length;
+  const you = CASES.filter(x=>owner(x)==='you').length;
+  document.getElementById('stats').innerHTML = [
+    [CASES.length,'test cases'],[MODULES.length,'modules'],[p1,'P1 critical'],[CASES.length-p1,'P2 high'],
+    [ph1,'Phase 1 learning scope'],[ph2,'Phase 2 learning scope'],[CASES.length-ph1,'pattern repeats'],[nw,'use new features'],[you,'manual (you)']
+  ].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+}
+
+function renderTopics(){
+  const box = (code,t,ph) => {
+    const n = CASES.filter(x => (ph===1?x.p1:x.p2).includes(code)).length;
+    const k = CASES.filter(x => x.key && (ph===1?x.p1:x.p2).includes(code)).map(x=>x.id);
+    return `<div class="topic"><div class="hd"><span class="tag ${ph===1?'t-ph1':'t-ph2'}">${code}</span><b>${esc(t.name)}</b><span class="cnt">${n} cases</span></div>
+      <ul>${t.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+      ${ph===1 && k.length ? `<div style="margin-top:8px;font-size:12.5px"><b>★ start with:</b> ${k.map(id=>`<a href="#tc-${id}" data-jump="${id}">${id}</a>`).join(', ')}</div>`:''}</div>`;
+  };
+  document.getElementById('ph1topics').innerHTML = Object.entries(PH1).map(([c,t])=>box(c,t,1)).join('');
+  document.getElementById('ph2topics').innerHTML = Object.entries(PH2).map(([c,t])=>box(c,t,2)).join('');
+}
+
+function renderPlanner(){
+  document.getElementById('planner-grid').innerHTML = MODULES.map(([code,name,desc,rec]) => {
+    const cs = CASES.filter(x=>x.m===code);
+    const ph1 = new Set(cs.flatMap(x=>x.p1));
+    return `<label class="mod ${selected.has(code)?'sel':''}">
+      <input type="checkbox" data-mod="${code}" ${selected.has(code)?'checked':''}>
+      <span>${rec?'<span class="rec">Recommended</span>':''}<b>${code} · ${esc(name)}</b>
+      <small>${cs.length} cases · Phase 1: ${[...ph1].join(', ')||'–'}</small></span></label>`;
+  }).join('');
+  document.querySelectorAll('[data-mod]').forEach(cb => cb.addEventListener('change', () => {
+    cb.checked ? selected.add(cb.dataset.mod) : selected.delete(cb.dataset.mod);
+    store.set('qn-tc-modules', JSON.stringify([...selected]));
+    renderPlanner(); renderStats(); renderList();
+  }));
+  const mine = CASES.filter(x=>selected.has(x.m));
+  const gaps = [];
+  document.getElementById('coverage').innerHTML = Object.entries(PH1).map(([code,t]) => {
+    const n = mine.filter(x=>x.p1.includes(code)).length;
+    if(!n) gaps.push(code);
+    return `<span class="covitem"><span class="dot ${n?'ok':'gap'}"></span><b>${code}</b> ${esc(t.name)} · ${n} case${n===1?'':'s'}</span>`;
+  }).join('');
+  const total = mine.length, must = mine.filter(x=>x.scope1).length, keys = mine.filter(x=>x.key).length;
+  let html = `<b>Your manual scope:</b> ${selected.size} module(s), ${total} cases: ${must} with Phase 1 learning scope (${keys} ★ key cases, do these first) and ${total-must} pattern repeats you can hand to Claude if time is short. The other ${CASES.length-total} cases are marked for Claude.`;
+  if (gaps.length) {
+    html += `<br><b style="color:var(--gap)">Phase 1 gap:</b> ` + gaps.map(g => {
+      const best = CASES.filter(x=>x.p1.includes(g)).sort((a,b)=>(b.key-a.key)||(a.pri>b.pri?1:-1))[0];
+      return `${g}, add ${best ? `<a href="#tc-${best.id}" data-jump="${best.id}">${best.id}</a> (${modName[best.m]})` : 'a module covering it'}`;
+    }).join('; ') + '.';
+  } else html += `<br><b style="color:var(--ok)">All five Phase 1 topics are covered by your picks.</b>`;
+  document.getElementById('gapnote').innerHTML = html;
+}
+
+function fillFilters(){
+  const fm = document.getElementById('fmod');
+  MODULES.forEach(([c,n])=>fm.insertAdjacentHTML('beforeend',`<option value="${c}">${c} · ${esc(n)}</option>`));
+  const ft = document.getElementById('ftype');
+  [...new Set(CASES.map(x=>x.type))].sort().forEach(t=>ft.insertAdjacentHTML('beforeend',`<option>${esc(t)}</option>`));
+  const fp = document.getElementById('ftopic');
+  fp.insertAdjacentHTML('beforeend','<optgroup label="Phase 1">'+Object.entries(PH1).map(([c,t])=>`<option value="1:${c}">${c} · ${esc(t.name)}</option>`).join('')+'</optgroup>');
+  fp.insertAdjacentHTML('beforeend','<optgroup label="Phase 2">'+Object.entries(PH2).map(([c,t])=>`<option value="2:${c}">${c} · ${esc(t.name)}</option>`).join('')+'</optgroup>');
+  fp.insertAdjacentHTML('afterbegin','<option value="any1">Phase 1 learning scope</option><option value="any2">Phase 2 learning scope</option><option value="pattern">Pattern repeats only</option>');
+}
+
+function filtered(){
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const m = document.getElementById('fmod').value, p = document.getElementById('fpri').value;
+  const t = document.getElementById('ftype').value, tp = document.getElementById('ftopic').value;
+  const ow = document.getElementById('fowner').value, key = document.getElementById('fkey').checked;
+  return CASES.filter(x =>
+    (!m || x.m===m) && (!p || x.pri===p) && (!t || x.type===t) && (!ow || owner(x)===ow) && (!key || x.key) &&
+    (!tp || (tp==='any1' ? x.scope1 : tp==='pattern' ? !x.scope1 : tp==='any2' ? x.p2.length : tp.startsWith('1:') ? x.p1.includes(tp.slice(2)) : x.p2.includes(tp.slice(2)))) &&
+    (!q || [x.id,x.title,x.pre,x.exp,x.note,...x.steps].join(' ').toLowerCase().includes(q)));
+}
+
+function caseHtml(x){
+  const ow = owner(x);
+  const tags = [
+    `<span class="tag ${x.pri==='P1'?'t-p1':'t-p2'}">${x.pri}</span>`,
+    `<span class="tag t-type">${esc(x.type)}</span>`,
+    ...(x.scope1 ? x.p1.map(c=>`<span class="tag t-ph1" title="Phase 1: ${esc(PH1[c].name)}">${x.key?'★ ':''}${c}</span>`) : ['<span class="tag t-type" title="Uses only basic framework skills already practised elsewhere">Pattern</span>']),
+    ...x.p2.map(c=>`<span class="tag t-ph2" title="Phase 2: ${esc(PH2[c].name)}">${c}</span>`),
+    x.isNew?'<span class="tag t-new">NEW</span>':'',
+    `<span class="tag ${ow==='you'?'t-you':'t-cl'}">${ow==='you'?'You':'Claude'}</span>`,
+  ].join('');
+  const learn = (x.scope1||x.p2.length) ? `<div class="learn ${x.scope1?'':'p2only'}"><b>${x.key?'★ Key learning case · ':''}Learning scope</b><div>
+      ${x.scope1?`Phase 1: ${x.p1.map(c=>esc(PH1[c].name)).join(' · ')}<br>`:''}
+      ${x.p2.length?`Phase 2: ${x.p2.map(c=>esc(PH2[c].name)).join(' · ')}<br>`:''}
+      ${x.note?`<span style="color:var(--muted)">${esc(x.note)}</span>`:''}</div></div>` : '';
+  return `<details class="tc" id="tc-${x.id}"><summary><span class="tid">${x.id}</span><span class="ttl">${esc(x.title)}</span><span class="tags">${tags}</span></summary>
+    <div class="body"><dl>
+      <dt>Module</dt><dd>${x.m} · ${esc(modName[x.m])}</dd>
+      <dt>Role</dt><dd>${esc(x.role)}</dd>
+      <dt>Preconditions</dt><dd>${esc(x.pre)}</dd>
+      <dt>Steps</dt><dd><ol>${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></dd>
+      <dt>Expected</dt><dd>${esc(x.exp)}</dd>
+      <dt>Automation owner</dt><dd>${ow==='you'?'You: manual automation (Phase 1 practice)':'Claude: agentic automation following your framework pattern'}</dd>
+    </dl>${learn}</div></details>`;
+}
+
+function renderList(){
+  const rows = filtered();
+  document.getElementById('count').textContent = `${rows.length} of ${CASES.length} cases`;
+  let html = '';
+  MODULES.forEach(([code,name,desc]) => {
+    const cs = rows.filter(x=>x.m===code);
+    if(!cs.length) return;
+    html += `<div class="modhead"><h3>${code} · ${esc(name)}</h3><span class="tag ${selected.has(code)?'t-you':'t-cl'}">${selected.has(code)?'You':'Claude'}</span><span class="desc">${esc(desc)} ${cs.length} case(s).</span></div>` + cs.map(caseHtml).join('');
+  });
+  document.getElementById('list').innerHTML = html || '<p class="lead">No cases match these filters.</p>';
+}
+
+function jumpTo(id){
+  ['q','fmod','fpri','ftype','ftopic','fowner'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('fkey').checked=false;
+  renderList();
+  const el = document.getElementById('tc-'+id);
+  if(el){ el.open = true; el.scrollIntoView({behavior:'smooth',block:'start'}); }
+}
+document.addEventListener('click', e => { const a = e.target.closest('[data-jump]'); if(a){ e.preventDefault(); jumpTo(a.dataset.jump); } });
+
+['q','fmod','fpri','ftype','ftopic','fowner','fkey'].forEach(id => document.getElementById(id).addEventListener('input', renderList));
+document.getElementById('expand').addEventListener('click', e => {
+  const open = e.target.textContent === 'Expand all';
+  document.querySelectorAll('details.tc').forEach(d=>d.open=open);
+  e.target.textContent = open ? 'Collapse all' : 'Expand all';
+});
+window.addEventListener('beforeprint', () => document.querySelectorAll('details.tc').forEach(d=>d.open=true));
+
+document.getElementById('csv').addEventListener('click', () => {
+  const head = ['ID','Module','Module name','Priority','Type','Role','Title','Preconditions','Steps','Expected','Phase 1 topics','Phase 2 topics','Key learning case','Uses new feature','Owner','Learning note'];
+  const q = v => '"' + String(v).replace(/"/g,'""') + '"';
+  const lines = [head.map(q).join(',')].concat(CASES.map(x => [x.id,x.m,modName[x.m],x.pri,x.type,x.role,x.title,x.pre,
+    x.steps.map((s,i)=>`${i+1}. ${s}`).join('\n'),x.exp,x.p1.map(c=>`${c} (${PH1[c].name})`).join('; '),x.p2.map(c=>`${c} (${PH2[c].name})`).join('; '),
+    x.key?'Yes':'',x.isNew?'Yes':'',owner(x)==='you'?'You (manual)':'Claude',x.note].map(q).join(',')));
+  const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'})), download:'QA_Nexus_Test_Cases.csv'});
+  document.body.appendChild(a); a.click(); a.remove();
+});
+
+const root = document.documentElement;
+const savedTheme = store.get('qn-tc-theme'); if (savedTheme) root.dataset.theme = savedTheme;
+document.getElementById('theme').addEventListener('click', () => {
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark'; store.set('qn-tc-theme', root.dataset.theme);
+});
+
+fillFilters(); renderStats(); renderTopics(); renderPlanner(); renderList();
+</script>
+</body>
+</html>

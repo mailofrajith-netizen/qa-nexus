@@ -26,6 +26,18 @@
                         <span class="badge badge-premium" data-testid="statement-premium-lock">Premium</span>
                     @endunless
                 </button>
+                <button type="button" class="btn btn-ghost" id="request-statement" data-testid="request-statement">
+                    <svg class="ic"><use href="#i-clock"/></svg> Request statement (free)
+                </button>
+            </div>
+            <div id="statement-export" class="hidden" data-testid="statement-export" data-status="" style="margin-top:14px">
+                <div class="summary-row">
+                    <span class="muted">Statement <span class="mono" data-testid="statement-export-reference"></span></span>
+                    <span data-testid="statement-export-status"></span>
+                </div>
+                <div class="progress" style="margin:10px 0" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-testid="statement-export-progress"><i style="width:0"></i></div>
+                <div class="small muted" data-testid="statement-export-message"></div>
+                <a href="#" class="btn btn-primary btn-sm hidden" style="margin-top:10px" data-testid="statement-export-download"><svg class="ic"><use href="#i-download"/></svg> Download statement</a>
             </div>
             <dl class="kv" style="margin-top:16px;grid-template-columns:110px 1fr">
                 <dt>Branch</dt><dd>Kochi Main</dd>
@@ -117,7 +129,7 @@ async function loadTransactions() {
                 <div class="txn-body">
                     <div class="txn-title" data-testid="txn-description">${esc(t.description)}</div>
                     <div class="txn-meta">${time} · ${esc(t.category.replace('_', ' '))}${t.counterparty_account ? ` · ${t.type === 'debit' ? 'To' : 'From'} ${esc(t.counterparty_account)}` : ''}</div>
-                    <div class="txn-ref truncate" data-testid="txn-reference">${esc(t.reference)}</div>
+                    <div class="txn-ref truncate"><span data-testid="txn-reference">${esc(t.reference)}</span> · <a href="/receipts/${encodeURIComponent(t.reference)}" target="_blank" rel="noopener" data-testid="txn-receipt-${esc(t.reference)}">Receipt ↗</a></div>
                 </div>
                 <div class="txn-amt">
                     <span class="amount-${t.type}" data-testid="txn-amount">${t.type === 'debit' ? '−' : '+'}${money(t.amount)}</span>
@@ -163,6 +175,54 @@ document.getElementById('download-statement').addEventListener('click', async ()
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
     document.body.appendChild(a); a.click(); a.remove();
     QN.toast('Statement downloaded.');
+});
+
+/*
+ * Async statement export: POST starts a job (HTTP 202), then the page polls
+ * GET /statement-exports/{id} every 2 s until the status is "ready" or "failed".
+ */
+let exportTimer = null;
+function renderExport(x) {
+    const box = document.getElementById('statement-export');
+    box.classList.remove('hidden');
+    box.dataset.status = x.status;
+    box.querySelector('[data-testid="statement-export-reference"]').textContent = x.reference;
+    box.querySelector('[data-testid="statement-export-status"]').innerHTML = QN.badge(x.status);
+    const bar = box.querySelector('[data-testid="statement-export-progress"]');
+    bar.setAttribute('aria-valuenow', x.progress);
+    bar.querySelector('i').style.width = x.progress + '%';
+    box.querySelector('[data-testid="statement-export-message"]').textContent =
+        x.status === 'processing' ? `Generating your statement… ${x.progress}%`
+        : x.status === 'ready' ? `Ready: ${x.row_count} transaction(s).`
+        : (x.failure_message || 'Export failed.');
+    const dl = box.querySelector('[data-testid="statement-export-download"]');
+    dl.classList.toggle('hidden', x.status !== 'ready');
+    if (x.download_url) dl.href = x.download_url;
+}
+async function pollExport(id) {
+    clearTimeout(exportTimer);
+    try {
+        const { export: x } = await QN.api('GET', `/statement-exports/${id}`);
+        renderExport(x);
+        if (x.status === 'processing') exportTimer = setTimeout(() => pollExport(id), 2000);
+        else document.getElementById('request-statement').disabled = false;
+    } catch (e) {
+        QN.toast(e.message, 'error');
+        document.getElementById('request-statement').disabled = false;
+    }
+}
+document.getElementById('request-statement').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+        const res = await QN.api('POST', `/accounts/${ACCOUNT_ID}/statement-exports`, QN.formData(filtersForm));
+        QN.toast(res.message);
+        renderExport(res.export);
+        exportTimer = setTimeout(() => pollExport(res.export.id), res.poll_after_ms || 2000);
+    } catch (err) {
+        QN.toast(err.message, 'error');
+        btn.disabled = false;
+    }
 });
 
 document.getElementById('transfer-from-here').href = `/transfer?from=${ACCOUNT_ID}`;

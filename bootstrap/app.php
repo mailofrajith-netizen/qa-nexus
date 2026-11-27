@@ -3,6 +3,8 @@
 use App\Exceptions\BusinessException;
 use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\EnsureTestingApi;
+use App\Http\Middleware\SimulateLatency;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -24,7 +26,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureRole::class,
             'active' => EnsureActiveUser::class,
+            'testing' => EnsureTestingApi::class,
         ]);
+
+        // Opt-in server latency for timeout practice (no-op unless the testing API is enabled).
+        $middleware->appendToGroup('api', SimulateLatency::class);
 
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/dashboard');

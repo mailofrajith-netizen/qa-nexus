@@ -8,6 +8,9 @@
     @if (session('status'))
         <div class="alert alert-success" data-testid="login-status">{{ session('status') }}</div>
     @endif
+    @if (request()->boolean('expired') && ! $errors->any() && ! session('status'))
+        <div class="alert alert-error" data-testid="login-session-expired" role="alert">Your session has ended. Please log in again.</div>
+    @endif
     @if ($errors->any())
         <div class="alert alert-error" data-testid="login-error" role="alert">{{ $errors->first() }}</div>
     @endif

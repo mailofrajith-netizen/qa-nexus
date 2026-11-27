@@ -30,6 +30,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::view('/plans', 'pages.customer.plans')->name('plans');
         Route::get('/checkout/{planId}', fn (int $planId) => view('pages.customer.checkout', ['planId' => $planId]))
             ->whereNumber('planId')->name('checkout');
+        // Printable transaction receipt, opened in a NEW TAB from the transfer result / transaction list.
+        Route::get('/receipts/{reference}', fn (string $reference) => view('pages.customer.receipt', ['reference' => $reference]))
+            ->where('reference', '[A-Za-z0-9]{6,40}')->name('receipt');
     });
 
     Route::middleware('role:officer,admin')->prefix('officer')->name('officer.')->group(function () {
