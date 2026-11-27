@@ -11,7 +11,10 @@ use App\Http\Controllers\Api\KycController;
 use App\Http\Controllers\Api\LoanController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\SessionController;
 use App\Http\Controllers\Api\TellerController;
+use App\Http\Controllers\Api\TestingController;
+use App\Http\Controllers\Api\TransactionController;
 use App\Http\Controllers\Api\TransferController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,18 +27,37 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::prefix('v1')->group(function () {
+    // "release" = <UTC timestamp>-<git sha> of the deployed build (written by the deploy workflow),
+    // so a CI test run can record exactly which build it tested.
     Route::get('health', fn () => response()->json([
         'status' => 'ok',
         'app' => config('app.name'),
+        'environment' => app()->environment(),
+        'release' => is_file(base_path('RELEASE')) ? trim((string) file_get_contents(base_path('RELEASE'))) : 'local',
         'time' => now()->toIso8601String(),
     ]));
 
-    Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
-    Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:20,1');
+    // Rate limits are lifted for requests carrying a valid X-Testing-Key (parallel CI workers).
+    Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:register');
+    Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+
+    // ---------- Automation support (404 unless TESTING_API_ENABLED + X-Testing-Key) ----------
+    Route::middleware('testing')->prefix('testing')->group(function () {
+        Route::get('status', [TestingController::class, 'status']);
+        Route::post('customers', [TestingController::class, 'createCustomer']);
+        Route::delete('customers', [TestingController::class, 'purgeCustomers']);
+        Route::delete('customers/{id}', [TestingController::class, 'deleteCustomer'])->whereNumber('id');
+        Route::post('reset', [TestingController::class, 'reset']);
+    });
 
     Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('auth/me', [AuthController::class, 'me']);
+
+        // Where you're logged in: browser sessions + API tokens
+        Route::get('sessions', [SessionController::class, 'index']);
+        Route::post('sessions/revoke-others', [SessionController::class, 'revokeOthers']);
+        Route::delete('sessions/{id}', [SessionController::class, 'destroy']);
 
         Route::get('profile', [ProfileController::class, 'show']);
         Route::put('profile', [ProfileController::class, 'update']);
@@ -56,6 +78,12 @@ Route::prefix('v1')->group(function () {
             Route::get('accounts/{account}', [AccountController::class, 'show']);
             Route::get('accounts/{account}/transactions', [AccountController::class, 'transactions']);
             Route::get('accounts/{account}/statement', [AccountController::class, 'statement']);
+            Route::post('accounts/{account}/statement-exports', [AccountController::class, 'requestExport']);
+            Route::get('statement-exports', [AccountController::class, 'exports']);
+            Route::get('statement-exports/{id}', [AccountController::class, 'showExport'])->whereNumber('id');
+            Route::get('statement-exports/{id}/download', [AccountController::class, 'downloadExport'])->whereNumber('id');
+
+            Route::get('transactions/{reference}', [TransactionController::class, 'show']);
 
             Route::get('beneficiaries', [BeneficiaryController::class, 'index']);
             Route::post('beneficiaries', [BeneficiaryController::class, 'store']);

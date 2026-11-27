@@ -97,7 +97,32 @@ Authentication: `POST /auth/login` → `{ token }`, then send `Authorization: Be
 | GET/POST | `/admin/payment-gateways` · PATCH `/admin/payment-gateways/{id}` | admin |
 | GET/POST | `/admin/test-cards` · PATCH/DELETE `/admin/test-cards/{id}` | admin |
 | GET/POST | `/admin/plans` · PATCH `/admin/plans/{id}` | admin |
+| GET | `/sessions` · POST `/sessions/revoke-others` · DELETE `/sessions/{id}` | any |
+| POST | `/accounts/{id}/statement-exports` (202) · GET `/statement-exports` · `/statement-exports/{id}` · `/statement-exports/{id}/download` | customer |
+| GET | `/transactions/{reference}` (receipt data) | customer |
+| GET/POST/DELETE | `/testing/*` (see below) | `X-Testing-Key` |
 </details>
+
+## Automation support (Phase 1 learning)
+
+| Need | Feature | Hooks / API |
+|---|---|---|
+| **Session management**: one context kicks another out | Profile → *Where you're logged in* lists browser sessions + API tokens; sign one out or all others. A tab whose session ended is sent to `/login?expired=1`. | `sessions-table`, `session-row-<id>[data-current]`, `session-revoke-<id>`, `sessions-revoke-others`, `login-session-expired` |
+| **Multi-tab / popup** | Receipt opens in a **new tab** (`target=_blank`) from the transfer result and every transaction row. | `open-receipt`, `txn-receipt-<reference>`, page `/receipts/<reference>`: `receipt-amount`, `receipt-reference`, `receipt-close` |
+| **Async wait / polling** | *Request statement (free)* starts an export (HTTP **202** + `Retry-After`) that stays `processing` for `STATEMENT_EXPORT_SECONDS` (8 s), with the UI polling every 2 s until `ready`, or `failed` (`NO_TRANSACTIONS`) when filters match nothing. Download before ready → **409** `EXPORT_NOT_READY`; max 3 in progress → **429**. | `request-statement`, `statement-export[data-status]`, `statement-export-progress[aria-valuenow]`, `statement-export-download` |
+| **Server latency for timeout practice** | Send `X-Simulate-Delay: <ms>` (max 15000) plus `X-Testing-Key` on any API call; the response echoes `X-Simulated-Delay`. Works from `page.route()` (add headers) or `extraHTTPHeaders`. | header-based |
+| **API test-data creation** | `POST /testing/customers` creates a ready-to-use customer in one call: verified KYC, funded accounts, beneficiaries, optional premium plan, and a Bearer token. Clean up with `DELETE /testing/customers/{id}` or `DELETE /testing/customers` (all `@autotest.qanexus.test` users). `POST /testing/reset` re-seeds the whole DB (only when `TESTING_API_ALLOW_RESET=true`). | `GET /testing/status` |
+| **CI/CD** | `/health` returns `release` (`<timestamp>-<sha>`) and `environment`; requests with a valid testing key are exempt from login/register rate limits (parallel workers). After a deploy, `deploy.yml` can fire `repository_dispatch` (`qanexus-deployed`) to your automation repo; set the `AUTOMATION_REPO` variable and the `AUTOMATION_DISPATCH_TOKEN` secret. | `client_payload.release/sha/base_url` |
+
+`/testing/*` returns **404** unless `TESTING_API_ENABLED=true` **and** the request has the header `X-Testing-Key: <TESTING_API_KEY>`.
+Locally (`.env.example`) it is on with key `local-testing-key`. On production it is **off** until you set a long random key in `shared/.env`.
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/testing/customers \
+  -H "X-Testing-Key: local-testing-key" -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d '{"accounts":[{"type":"savings","balance":100000}],"beneficiaries":["100000000003"],"premium_plan":"PREMIUM_MONTHLY"}'
+```
+Optional fields: `name`, `email` (must end `@autotest.qanexus.test`), `password` (default `Password@123`), `kyc_status` (`verified|pending|not_submitted|rejected`), `status` (`active|inactive`), `accounts[].status` (`active|frozen|pending`), `issue_token`.
 
 **Response conventions**
 - Lists: `{ "data": [...], "meta": { "current_page", "per_page", "total", "last_page" } }` (`?page=&per_page=`)
