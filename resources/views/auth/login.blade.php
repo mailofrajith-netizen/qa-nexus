@@ -46,5 +46,6 @@
 
     <div class="demo-box" data-testid="demo-credentials">
         <strong>Practice environment.</strong> Seeded users such as <code>john@qanexus.test</code> share the password <code>Password@123</code> — see the project README for all roles.
+        <br><a href="/docs" data-testid="docs-link">Test cases &amp; automation docs →</a>
     </div>
 @endsection

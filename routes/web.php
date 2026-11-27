@@ -1,9 +1,14 @@
 <?php
 
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\DocsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect(auth()->check() ? '/dashboard' : '/login'));
+
+// Public test documentation (served from /docs in the repo)
+Route::get('/docs', [DocsController::class, 'index'])->name('docs.index');
+Route::get('/docs/{slug}', [DocsController::class, 'show'])->name('docs.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
